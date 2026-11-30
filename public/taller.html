@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 30/11 · 13:45</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 30/11 · 14:00</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -2104,10 +2104,10 @@ function soDeco(c,W,H,f){ const sc=W/1080, PINE='#2f5d48', GOLD='#d9a441';
   soStar(c,W*.2,120*sc,14*sc,GOLD); soStar(c,W*.82,150*sc,11*sc,GOLD); soStar(c,W*.12,bt-70*sc,12*sc,GOLD); soStar(c,W*.9,bt-90*sc,15*sc,GOLD); }
 function soImg(d){ const s=d.img||''; if(!s) return null; if(!window.__soC||window.__soC.s!==s){ const im=new Image(); im.onload=()=>{ try{ render(); }catch(e){} }; im.src=s; window.__soC={s,im}; } const im=window.__soC.im; return (im.complete&&im.naturalWidth)?im:null; }
 function drawSorteo(c,W,H,F){
-  const TH=bzTh(), d=bzData(), flat=!!S.bzFlat, ink=flat?TH.ink:'#ffffff', acc=TH.acc, on=TH.on, M=Math.round(W*.085), sc0=W/1080, q=(S.qNow||1), FNT=TH.font, HW=TH.hw||800, BW=TH.bw||700, cx=W/2, IW=W-2*M;
+  const TH=bzTh(), d=bzData(), flat=!!S.bzFlat, ink=flat?TH.ink:'#ffffff', acc=TH.acc, on=TH.on, M=Math.round(W*.085), sc0=W/1080, q=(S.qNow||1), FNT=TH.font, HW=(TH.fonts&&TH.fonts[0]&&TH.fonts[0].w)||TH.hw||800, BW=TH.bw||700, cx=W/2, IW=W-2*M;
   c.textBaseline='alphabetic'; c.textAlign='left'; const yEnd=bzContact(c,W,H,F,d,TH)-14; c.textAlign='center';
   const y0=Math.max(F.top+10,(S.logoBot||0)+18), img=soImg(d), editing=!S.exporting, showPh=!img&&editing&&!String(d.img||'').trim();
-  const T=k=>String(d[k]||'').trim(), U=k=>T(k).toUpperCase(), gk=k=>(S.sz[k]==null?100:S.sz[k])/100;
+  const FA=s=>{ const R=[[/\bsegui\b/gi,'seguí'],[/\betiqueta(?=\s+(?:\d|a\b))/gi,'etiquetá'],[/\bcomenta\b/gi,'comentá'],[/\bmira\b/gi,'mirá'],[/\bdesliza\b/gi,'deslizá'],[/\bcomo(?=\s+(?:participar|la\s+compart))/gi,'cómo'],[/\bproxima\b/gi,'próxima'],[/\bdescripcion\b/gi,'descripción'],[/\bcompartirias\b/gi,'compartirías'],[/\bmientras mas\b/gi,'mientras más']]; R.forEach(([re,r])=>{ s=s.replace(re,m=>(m===m.toUpperCase()&&m.length>1)?r.toUpperCase():(m[0]===m[0].toUpperCase()?r[0].toUpperCase()+r.slice(1):r)); }); return s; }, T=k=>FA(String(d[k]||'').trim()), U=k=>T(k).toUpperCase(), gk=k=>(S.sz[k]==null?100:S.sz[k])/100;
   const tag=U('tag'), title=U('title'), prize=U('prize'), det=T('det'), date=U('date'), pick=T('pick'), coupon=T('coupon'), how=U('how'), legal=T('legal'), steps=[T('s1'),T('s2'),T('s3')].filter(Boolean);
   const meas=k=>{ const sc=sc0*k, o={sc,k}; c.font=`700 ${Math.round(28*sc)}px ${FNT}`;
     o.tagSz=Math.round(28*sc); o.tagW=tag?c.measureText(tag).width+60*sc:0; o.tagH=tag?o.tagSz*1.9:0;
@@ -2118,7 +2118,7 @@ function drawSorteo(c,W,H,F){
     o.pkz=pick?fit(c,pick,FNT,BW,IW-90*sc,1,Math.round(36*sc),14,'soPkf'):null; o.pkH=o.pkz?o.pkz.size*1.5:0;
     o.cz=coupon?fit(c,coupon,FNT,600,IW-130*sc,2,Math.round(30*sc),14,'soCf'):null; o.cH=o.cz?o.cz.lines.length*o.cz.size*1.2+34*sc:0;
     o.hz=how?Math.round(26*sc):0; o.sz=Math.round(34*sc*gk('soS')); o.rowH=o.sz*1.6; o.sH=steps.length?(o.hz?o.hz*1.9:0)+steps.length*o.rowH:0;
-    o.lz=legal?fit(c,legal,FNT,500,IW-170*sc,3,Math.round(21*sc),11,'soLf'):null; o.lH=o.lz?o.lz.lines.length*o.lz.size*1.25:0;
+    o.lz=legal?fit(c,legal,FNT,600,IW-170*sc,3,Math.round(21*sc),11,'soLf'):null; o.lH=o.lz?o.lz.lines.length*o.lz.size*1.25:0;
     const parts=[o.tagH,o.tH,o.bH,o.dH,o.daH,o.pkH,o.cH,o.sH,o.lH].filter(x=>x>0); o.gap=16*sc; o.fixed=parts.reduce((a,b)=>a+b,0)+parts.length*o.gap; return o; };
   const avail=yEnd-y0-8, minPh=Math.max(H*.27,320), maxPh=IW*(H/W>1.5?1.4:.98); const hasPh=true; let o; if(hasPh){ o=meas(1.2); for(let k=1.2;k>=.35;k-=.03){ o=meas(k); if(avail-o.fixed>=minPh) break; } } else { o=meas(1.8); for(let k=1.8;k>=.35;k-=.03){ o=meas(k); if(o.fixed<=avail*.96) break; } }
   const sc=o.sc, G=hasPh?o.gap:o.gap+Math.min(70*sc,Math.max(0,avail-o.fixed)/9); let ph=hasPh?Math.min(maxPh*(gk('soImg')), Math.max(120,avail-o.fixed)):0; if(ph>maxPh) ph=maxPh; const ra=(img&&img.width&&img.height)?img.width/img.height:0; if(ra) ph=Math.min(ph,IW/ra); const PW=ra?Math.min(IW,ph*ra):IW; const used=hasPh?o.fixed+ph:o.fixed+G*8-o.gap*8; let y=y0+Math.max(0,avail-used)*(hasPh?.4:.35);
@@ -2148,7 +2148,7 @@ function drawSorteo(c,W,H,F){
     const ids=[['f-soS1',T('s1')],['f-soS2',T('s2')],['f-soS3',T('s3')]].filter(z=>z[1]);
     ids.forEach(([sid,t],i)=>{ const ry=y+i*o.rowH+o.rowH/2; c.fillStyle=acc; c.beginPath(); c.arc(bx+rad,ry,rad,0,7); c.fill(); c.font=`700 ${o.sz*.85}px ${FNT}`; c.fillStyle='#fff'; c.textAlign='center'; c.fillText(String(i+1),bx+rad,ry+o.sz*.3); c.font=`600 ${o.sz}px ${FNT}`; c.fillStyle=ink; c.textAlign='left'; sh(()=>c.fillText(t,bx+rad*2+26*sc,ry+o.sz*.33)); hitLines(c,sid,'Paso '+(i+1),[t],bx+rad*2+26*sc,ry+o.sz*.33,o.sz,o.sz,'left',false,{ctrls:[{label:'Tamaño de los pasos',o:S.sz,k:'soS',min:40,max:160,step:5,unit:'%',def:100}]}); });
     c.textAlign='center'; y+=steps.length*o.rowH+G; }
-  if(o.lz){ c.font=`500 ${o.lz.size}px ${FNT}`; c.fillStyle=flat?'rgba(11,63,158,.78)':'rgba(255,255,255,.82)'; const lh=o.lz.size*1.25; o.lz.lines.forEach((l,i)=>c.fillText(l,cx,y+o.lz.size*.95+i*lh)); hitLines(c,'f-soLegal','Letra chica',o.lz.lines,cx,y+o.lz.size*.95,o.lz.size,lh,'center',true,{ctrls:[]}); }
+  if(o.lz){ c.font=`600 ${o.lz.size}px ${FNT}`; c.fillStyle=flat?'rgba(11,63,158,.78)':'rgba(255,255,255,.82)'; const lh=o.lz.size*1.25; o.lz.lines.forEach((l,i)=>c.fillText(l,cx,y+o.lz.size*.95+i*lh)); hitLines(c,'f-soLegal','Letra chica',o.lz.lines,cx,y+o.lz.size*.95,o.lz.size,lh,'center',true,{ctrls:[]}); }
   c.textAlign='left';
 }
 function drawAviso(c,W,H,F){

@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 01/12 · 14:40</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 01/12 · 14:55</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -2121,7 +2121,7 @@ function waPill(c,cx,y,h,txt,key){ const sc=h/70; c.font=`800 ${Math.round(40*sc
 function drawAntes(c,W,H,F){
   const TH=bzTh(), d=bzData(), flat=!!S.bzFlat, q=(S.qNow||1), ST=TH.stroke||'#1f6bff', FNT=TH.font, cx=W/2, sc0=W/1080, editing=!S.exporting;
   c.textBaseline='alphabetic'; c.textAlign='center'; const y0=Math.max(F.top+10,(S.logoBot||0)+16), yEnd=H-F.bottom+10, SX=S.tpl==='despues'?'D':'', gk=k=>(S.sz[k+SX]==null?100:S.sz[k+SX])/100;
-  const lbl=String(d.lbl||'').trim().toUpperCase(), sub=String(d.sub||'').trim(), colp=(S.tpl!=='antes'&&String(d.col||'').trim())?pcolParse(d.col):null, ph=String(d.c1||'').trim();
+  const lbl=String(d.lbl||'').trim().toUpperCase(), sub=String(d.sub||'').trim(), colp=(lbl!=='ANTES'&&String(d.col||'').trim())?pcolParse(d.col):null, ph=String(d.c1||'').trim();
   const lS=lbl?fit(c,lbl,FNT,800,W-120,1,Math.round(190*sc0*gk('anL')),60,'anLf'):null, lH=lS?lS.size*1.0:0;
   const sS=sub?fit(c,sub,FNT,700,W-140,1,Math.round(84*sc0*gk('anS')),30,'anSf'):null, sH=sS?sS.size*1.25:0;
   const cS=colp?fit(c,'Color: '+colp.name,FNT,700,W-260,1,Math.round(84*sc0*gk('anS')),30,'anCf'):null, cH=cS?cS.size*1.35:0;
@@ -2780,7 +2780,7 @@ function buildBizUI(box){
   } else if(t==='antes'||t==='despues'){
     { const row=document.createElement('div'); row.style.cssText='display:flex;gap:8px;flex-wrap:wrap'; ['ANTES','DESPUÉS','AHORA'].forEach(x=>{ const b=document.createElement('button'); b.type='button'; b.className='ghost'; b.textContent=x; b.onclick=()=>{ d.lbl=x; const e=document.getElementById('f-anLbl'); if(e) e.value=x; render(); }; row.appendChild(b); }); w.appendChild(row); }
     F('anLbl','Título grande (ANTES / DESPUÉS)','lbl'); F('anSub','Texto (ej: Lijado, Pintura aplicada)','sub');
-    if(t!=='antes'){ const lb=document.createElement('label'); lb.textContent='Color de la pintura (aparece con cuadradito)'; const inp=document.createElement('input'); inp.type='text'; inp.id='f-anCol'; inp.setAttribute('list','pcolList'); inp.placeholder='Elegí uno o escribí: Verde Aqua, Arena… (o con #hex)'; inp.value=d.col||''; const dl=document.createElement('datalist'); dl.id='pcolList'; PCOL_NAMES.forEach(n=>{ const op=document.createElement('option'); op.value=n; dl.appendChild(op); }); inp.oninput=()=>{ d.col=inp.value; render(); }; lb.appendChild(inp); lb.appendChild(dl); w.appendChild(lb);
+    { const lb=document.createElement('label'); lb.textContent='Color de la pintura (aparece con cuadradito; si el título es ANTES no se muestra)'; const inp=document.createElement('input'); inp.type='text'; inp.id='f-anCol'; inp.setAttribute('list','pcolList'); inp.placeholder='Elegí uno o escribí: Verde Aqua, Arena… (o con #hex)'; inp.value=d.col||''; const dl=document.createElement('datalist'); dl.id='pcolList'; PCOL_NAMES.forEach(n=>{ const op=document.createElement('option'); op.value=n; dl.appendChild(op); }); inp.oninput=()=>{ d.col=inp.value; render(); }; lb.appendChild(inp); lb.appendChild(dl); w.appendChild(lb);
       const sw=document.createElement('div'); sw.style.cssText='display:flex;gap:8px;flex-wrap:wrap'; PCOL_NAMES.forEach(n=>{ const b=document.createElement('button'); b.type='button'; b.className='ghost'; b.style.cssText='display:flex;align-items:center;gap:6px'; const i=document.createElement('span'); i.style.cssText='width:16px;height:16px;border-radius:4px;border:1px solid #888;background:'+pcolParse(n).hex; b.appendChild(i); b.appendChild(document.createTextNode(n)); b.onclick=()=>{ d.col=n; inp.value=n; render(); }; sw.appendChild(b); }); w.appendChild(sw);
       const nc=document.createElement('button'); nc.type='button'; nc.className='ghost'; nc.textContent='Sin color'; nc.onclick=()=>{ d.col=''; inp.value=''; render(); }; w.appendChild(nc); }
     { const lb=document.createElement('label'); lb.textContent='Foto de la pileta'; const fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.id='anFile';

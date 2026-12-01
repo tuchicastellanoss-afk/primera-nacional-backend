@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 30/11 · 14:00</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 01/12 · 14:10</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -396,6 +396,9 @@ const TEMPLATES = {
   evento:{label:'Evento',main:null,fields:[]},
   hospedaje:{label:'Hospedaje',main:null,fields:[]},
   flyer:{label:'Flyer',main:null,fields:[]},
+  antes:{label:'Pintura · Antes',main:null,fields:[]},
+  despues:{label:'Pintura · Después',main:null,fields:[]},
+  colores:{label:'Pintura · Colores',main:null,fields:[]},
   clases:{label:'Clases',main:null,fields:[]},
   pension:{label:'Pensión y pastoreo',main:null,fields:[]},
   pension2:{label:'Pensión (diseño 2)',main:null,fields:[]},
@@ -1665,8 +1668,8 @@ function drawArbitros(c,W,H,F){
   });
 }
 /* ================= CUENTAS DE NEGOCIOS: lista de precios, aviso, agenda, evento ================= */
-const BIZ_T=['subt','combos','precios','promos','aviso','agenda','evento','hospedaje','flyer','clases','pension','pension2','sorteo','cover'];
-const ACC_TPLS={tz:['cover','combos','precios','aviso'],se:['cover','sorteo','combos','precios','aviso'],fb:['cover','promos','flyer','combos','precios','aviso'],mz:['cover','precios','aviso'],lg:['cover','subt','clases','pension','pension2','evento','hospedaje','agenda','precios','aviso']};
+const BIZ_T=['subt','combos','precios','promos','aviso','agenda','evento','hospedaje','flyer','clases','pension','pension2','sorteo','antes','despues','colores','cover'];
+const ACC_TPLS={tz:['cover','combos','precios','aviso'],se:['cover','sorteo','combos','precios','aviso'],fb:['cover','promos','flyer','antes','despues','colores','combos','precios','aviso'],mz:['cover','precios','aviso'],lg:['cover','subt','clases','pension','pension2','evento','hospedaje','agenda','precios','aviso']};
 function tplKeys(){
   const a=currentAccount(), base=Object.keys(TEMPLATES).filter(k=>k==='reducido'||!isRed(k)), fbk=base.filter(k=>!BIZ_T.includes(k)); const nopn=fbk.filter(k=>k!=='entradas'&&k!=='entranking'&&k!=='once'&&k!=='ascenso'&&k!=='cruce'&&k!=='cita');
   if(ACC_TPLS[a.id]) return ACC_TPLS[a.id]; if(a.id==='pn') return fbk; return [...nopn,'cover','precios','aviso'];
@@ -1772,6 +1775,9 @@ const BZ_DEF={
     promos:{title:'SUPER PROMOS',sub:'en productos de pileta',k1p:'$6.199',k1t:'Cloro Pastillas',k2p:'$5.999',k2t:'Granulado\nLento o Rápido',items:'Cloro líquido 5L - $4.900\nÁcido 5L - $7.499\nClarificador - $6.500\nAlguicida - $6.500\nSulfato de cobre - $9.500\nLimpiafondo - $29.750\nGel Clarificante - $4.390\nBoya Vulcano - $9.400\nSacahojas c/ manguito - $18.000',c1:'+54 9 11 6601-2377',c2:'',pan:true},
     precios:{title:'SUPER PROMOS',sub:'en productos de pileta',items:'Cloro líquido 5L - $4.900\nÁcido 5L - $7.499\nClarificador - $6.500\nAlguicida - $6.500\nSulfato de cobre - $9.500\nLimpiafondo - $27.300',c1:'+54 9 11 6601-2377',c2:''},
     aviso:{lines:'ASÍ ESTABA LA PILETA',sub:'Sin mantenimiento del piso',sticker:'',pos:'low',box:'none',c1:'+54 9 11 6601-2377',c2:''},
+    antes:{lbl:'ANTES',sub:'Lijado',col:'',img:'',c1:'+54 9 11 6601-2377',c2:''},
+    despues:{lbl:'DESPUÉS',sub:'Pintura aplicada',col:'Celeste Aruba',img:'',c1:'+54 9 11 6601-2377',c2:''},
+    colores:{title:'¿DE QUÉ COLOR PUEDO PINTAR MI PILETA?',g1:'Piletas de Material',l1:'Blanco\nArena\nTravertino\nCeleste Aruba\nVerde Aguamarina\nAzul Caribe\nGris Acero\nNegro',g2:'Piletas de Fibra',l2:'Blanco Entonable\nCeleste Aruba',c1:'+54 9 11 6601-2377',c2:''},
     flyer:{t1:'CAMBIO DE',t2:'GRAVA',t3:'DE FILTROS',t4:'para piscinas',tag:'FILTROS',brand:'VULCANO',bsub:'Inspirados por el agua',desc:'Mantenimiento y renovación de filtros Vulcano',bens:'Mejora la filtración del agua\nMayor rendimiento del filtro\nAgua más limpia y cristalina',note:'Grava nueva, mejor filtrado',circ:'1',cta:'Consultanos',c1:'11 6601-2377',c2:''}},
   lg:{
     subt:{es:'DÍA DE PELUQUERÍA 🐎',en:'HAIR DAY 🐴',bo:58,dim:12,auto:true},
@@ -2103,6 +2109,65 @@ function soDeco(c,W,H,f){ const sc=W/1080, PINE='#2f5d48', GOLD='#d9a441';
   soSprig(c,44,bt,150*sc,-Math.PI*.34,sc*.9,PINE); soSprig(c,W-44,bt,150*sc,-Math.PI*.66,sc*.9,PINE);
   soStar(c,W*.2,120*sc,14*sc,GOLD); soStar(c,W*.82,150*sc,11*sc,GOLD); soStar(c,W*.12,bt-70*sc,12*sc,GOLD); soStar(c,W*.9,bt-90*sc,15*sc,GOLD); }
 function soImg(d){ const s=d.img||''; if(!s) return null; if(!window.__soC||window.__soC.s!==s){ const im=new Image(); im.onload=()=>{ try{ render(); }catch(e){} }; im.src=s; window.__soC={s,im}; } const im=window.__soC.im; return (im.complete&&im.naturalWidth)?im:null; }
+
+/* ---- Fabeck: antes/después y carta de colores ---- */
+const PCOL={'blanco':'#ffffff','blanco entonable':'#ffffff','arena':'#f0d9a6','travertino':'#d3bd8c','celeste aruba':'#7fd3f7','celeste':'#7fd3f7','verde aguamarina':'#96d2c7','verde aqua':'#25e3dc','azul caribe':'#4a88c7','gris acero':'#6b6f74','negro':'#232122'};
+const PCOL_NAMES=['Blanco','Arena','Travertino','Celeste Aruba','Verde Aguamarina','Verde Aqua','Azul Caribe','Gris Acero','Negro','Blanco Entonable'];
+function pcolParse(l){ l=String(l||'').trim(); const m=l.match(/\s*(#[0-9a-f]{6}|#[0-9a-f]{3})\s*$/i); const hex=m?m[1]:''; const name=m?l.slice(0,m.index).trim():l; const key=name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim(); return {name,hex:hex||PCOL[key]||'#cfd8e3'}; }
+function waPill(c,cx,y,h,txt,key){ const sc=h/70; c.font=`800 ${Math.round(40*sc)}px "Montserrat","Arial Black",sans-serif`; const tw=c.measureText(txt).width, ic=h*.62, w=tw+ic+h*1.45, x0=cx-w/2, x1=cx+w/2, k=h*.42;
+  c.save(); c.shadowColor='rgba(0,0,0,.25)'; c.shadowBlur=10; c.shadowOffsetY=4; c.fillStyle='#ffffff'; c.beginPath(); c.moveTo(x0+k,y); c.lineTo(x1-k,y); c.lineTo(x1,y+h/2); c.lineTo(x1-k,y+h); c.lineTo(x0+k,y+h); c.lineTo(x0,y+h/2); c.closePath(); c.fill(); c.restore();
+  bzIconWA(c,x0+k+ic*.5+4,y+h/2,ic*.42); c.fillStyle='#1118d4'; c.textAlign='left'; c.fillText(txt,x0+k+ic+14,y+h/2+h*.17); c.textAlign='center';
+  hitBox('f-'+key,'WhatsApp',x0,y,w,h,false,{ctrls:[]}); return h; }
+function drawAntes(c,W,H,F){
+  const TH=bzTh(), d=bzData(), flat=!!S.bzFlat, q=(S.qNow||1), ST=TH.stroke||'#1f6bff', FNT=TH.font, cx=W/2, sc0=W/1080, editing=!S.exporting;
+  c.textBaseline='alphabetic'; c.textAlign='center'; const y0=Math.max(F.top+10,(S.logoBot||0)+16), yEnd=H-F.bottom+10, gk=k=>(S.sz[k]==null?100:S.sz[k])/100;
+  const lbl=String(d.lbl||'').trim().toUpperCase(), sub=String(d.sub||'').trim(), colp=String(d.col||'').trim()?pcolParse(d.col):null, ph=String(d.c1||'').trim();
+  const lS=lbl?fit(c,lbl,FNT,800,W-120,1,Math.round(190*sc0*gk('anL')),60,'anLf'):null, lH=lS?lS.size*1.0:0;
+  const sS=sub?fit(c,sub,FNT,700,W-140,1,Math.round(84*sc0*gk('anS')),30,'anSf'):null, sH=sS?sS.size*1.25:0;
+  const cS=colp?fit(c,'Color: '+colp.name,FNT,700,W-260,1,Math.round(84*sc0*gk('anS')),30,'anCf'):null, cH=cS?cS.size*1.35:0;
+  const pH=ph?Math.round(96*sc0):0, gap=22*sc0;
+  const parts=[lH,sH,cH,pH].filter(x=>x>0), fixed=parts.reduce((a,b)=>a+b,0)+parts.length*gap;
+  const avail=yEnd-y0, phoH=Math.min(avail-fixed, W*1.15)*gk('anImg'), img=d.img?soImgOf(d):null;
+  let y=y0+Math.max(0,avail-fixed-phoH)*.3;
+  /* foto a lo ancho, sin marco */
+  const hasImg=!!(img&&img.width);
+  if(hasImg){ c.save(); c.beginPath(); c.rect(0,y,W,phoH); c.clip(); drawCover(c,img,0,y,W,phoH,(S.sz.anZ||100)/100,(S.sz.anPx==null?0:S.sz.anPx)*4,(S.sz.anPy==null?0:S.sz.anPy)*4); c.restore(); }
+  else if(editing){ c.save(); c.fillStyle=flat?'rgba(11,63,143,.10)':'rgba(255,255,255,.18)'; c.fillRect(0,y,W,phoH); c.setLineDash([18,12]); c.lineWidth=4; c.strokeStyle=flat?TH.ink:'#fff'; c.strokeRect(24,y+24,W-48,phoH-48); c.setLineDash([]); c.fillStyle=flat?TH.ink:'#fff'; c.globalAlpha=.75; c.font=`800 ${Math.round(54*sc0)}px ${FNT}`; c.fillText('FOTO DE LA PILETA',cx,y+phoH/2); c.font=`600 ${Math.round(30*sc0)}px ${FNT}`; c.fillText('(este cartel se ve solo en pantalla)',cx,y+phoH/2+54*sc0); c.restore(); }
+  hitBox('f-anImg','Foto de la pileta',0,y,W,phoH,false,{ctrls:[{label:'Alto de la foto',o:S.sz,k:'anImg',min:40,max:100,step:5,unit:'%',def:100},{label:'Zoom de la foto',o:S.sz,k:'anZ',min:100,max:300,step:5,unit:'%',def:100},{label:'Mover la foto ← →',o:S.sz,k:'anPx',min:-100,max:100,step:5,unit:'',def:0},{label:'Mover la foto ↑ ↓',o:S.sz,k:'anPy',min:-100,max:100,step:5,unit:'',def:0}]});
+  y+=phoH+gap;
+  const ink=flat?TH.ink:'#ffffff', outl=(txt,x,yy,col)=>{ c.lineJoin='round'; if(!flat){ c.strokeStyle='rgba(8,40,110,.85)'; c.lineWidth=Math.max(5,parseFloat(c.font)*.1); c.strokeText(txt,x,yy); } c.fillStyle=col; c.fillText(txt,x,yy); };
+  if(lS){ c.font=`800 ${lS.size}px ${FNT}`; c.save(); if(!flat){ c.shadowColor='rgba(0,20,80,.5)'; c.shadowBlur=14*q; c.shadowOffsetY=5*q; } outl(lS.lines[0],cx,y+lS.size*.86,ink); c.restore(); hitLines(c,'f-anLbl','Antes / Después',lS.lines,cx,y+lS.size*.86,lS.size,lS.size,'center',false,{ctrls:[{label:'Tamaño del título',o:S.sz,k:'anL',min:40,max:140,step:5,unit:'%',def:100}]}); y+=lH+gap; }
+  if(sS){ c.font=`700 ${sS.size}px ${FNT}`; c.save(); if(!flat){ c.shadowColor='rgba(0,20,80,.5)'; c.shadowBlur=10*q; c.shadowOffsetY=3*q; } outl(sS.lines[0],cx,y+sS.size*.92,ink); c.restore(); hitLines(c,'f-anSub','Texto',sS.lines,cx,y+sS.size*.92,sS.size,sS.size,'center',false,{ctrls:[{label:'Tamaño del texto',o:S.sz,k:'anS',min:40,max:140,step:5,unit:'%',def:100}]}); y+=sH+gap; }
+  if(cS){ c.font=`700 ${cS.size}px ${FNT}`; const tw=c.measureText(cS.lines[0]).width, sq=cS.size*.95, tot=sq+22*sc0+tw, x0=cx-tot/2, cyy=y+cH/2;
+    c.save(); c.shadowColor='rgba(0,0,0,.35)'; c.shadowBlur=8*q; c.shadowOffsetY=3*q; c.fillStyle=colp.hex; rrect(c,x0,cyy-sq/2,sq,sq,sq*.2); c.fill(); c.restore(); c.lineWidth=Math.max(3,sq*.07); c.strokeStyle='#ffffff'; rrect(c,x0,cyy-sq/2,sq,sq,sq*.2); c.stroke(); c.lineWidth=1.5; c.strokeStyle='rgba(0,0,0,.35)'; rrect(c,x0-2,cyy-sq/2-2,sq+4,sq+4,sq*.22); c.stroke();
+    c.textAlign='left'; c.save(); if(!flat){ c.shadowColor='rgba(0,20,80,.5)'; c.shadowBlur=10*q; c.shadowOffsetY=3*q; } outl(cS.lines[0],x0+sq+22*sc0,cyy+cS.size*.34,ink); c.restore(); c.textAlign='center';
+    hitBox('f-anCol','Color',x0-10,cyy-cH/2,tot+20,cH,false,{ctrls:[]}); y+=cH+gap; }
+  if(pH){ waPill(c,cx,y,pH,ph,'c1'); }
+  c.textAlign='left';
+}
+function soImgOf(d){ if(!d.img) return null; if(!d._im||d._src!==d.img){ const im=new Image(); im.onload=()=>{ try{ render(); }catch(e){} }; im.src=d.img; d._im=im; d._src=d.img; } return d._im; }
+function drawColores(c,W,H,F){
+  const TH=bzTh(), d=bzData(), flat=!!S.bzFlat, q=(S.qNow||1), ST=TH.stroke||'#1f6bff', FNT=TH.font, cx=W/2, sc0=W/1080, M=24*sc0;
+  c.textBaseline='alphabetic'; c.textAlign='center'; const y0=Math.max(F.top+10,(S.logoBot||0)+16), yEnd=H-F.bottom+10, gk=k=>(S.sz[k]==null?100:S.sz[k])/100;
+  const BAR=flat?'#1590d2':'#2272ff', ttl=String(d.title||'').toUpperCase().trim(), ph=String(d.c1||'').trim();
+  const g=[[String(d.g1||'').trim(),String(d.l1||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(pcolParse)],[String(d.g2||'').trim(),String(d.l2||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(pcolParse)]].filter(x=>x[0]||x[1].length);
+  const meas=k=>{ const sc=sc0*k, o={sc}; o.t=ttl?fit(c,ttl,FNT,800,W-2*M-40*sc,2,Math.round(76*sc*gk('coT')),28,'coTf'):null; o.tH=o.t?o.t.lines.length*o.t.size*1.05+34*sc:0;
+    o.gh=Math.round(72*sc); o.gs=Math.round(54*sc); o.row=Math.round(104*sc); o.rowGap=Math.round(14*sc);
+    o.gH=g.map(x=>(x[0]?o.gh+14*sc:0)+Math.ceil(x[1].length/2)*(o.row+o.rowGap)); o.pH=ph?Math.round(90*sc):0;
+    o.tot=o.tH+o.gH.reduce((a,b)=>a+b,0)+(g.length)*18*sc+(ph?o.pH+24*sc:0); return o; };
+  const avail=yEnd-y0-6; let o=meas(1.15); for(let k=1.15;k>=.4;k-=.03){ o=meas(k); if(o.tot<=avail) break; }
+  const sc=o.sc; let y=y0+Math.max(0,avail-o.tot)*.25;
+  if(o.t){ c.fillStyle=BAR; c.fillRect(0,y,W,o.tH); c.font=`800 ${o.t.size}px ${FNT}`; c.fillStyle='#ffffff'; const lh=o.t.size*1.05, t0=y+(o.tH-o.t.lines.length*lh)/2+o.t.size*.84; o.t.lines.forEach((l,i)=>c.fillText(l,cx,t0+i*lh)); hitLines(c,'f-coT','Título',o.t.lines,cx,t0,o.t.size,lh,'center',false,{ctrls:[{label:'Tamaño del título',o:S.sz,k:'coT',min:40,max:140,step:5,unit:'%',def:100}]}); y+=o.tH; }
+  g.forEach((grp,gi)=>{ y+=18*sc; if(grp[0]){ c.fillStyle=BAR; c.fillRect(0,y,W,o.gh); c.font=`800 ${Math.round(o.gs)}px ${FNT}`; c.fillStyle='#ffffff'; c.fillText(grp[0],cx,y+o.gh/2+o.gs*.34); hitLines(c,'f-co'+(gi?'G2':'G1'),'Subtítulo',[grp[0]],cx,y+o.gh/2+o.gs*.34,o.gs,o.gs,'center',false,{ctrls:[]}); y+=o.gh+14*sc; }
+    const colW=(W-2*M-30*sc)/2, nR=Math.ceil(grp[1].length/2); const nameSz=Math.round(48*sc);
+    grp[1].forEach((it,i)=>{ const col=i%2, row=Math.floor(i/2); const x=M+col*(colW+30*sc), yy=y+row*(o.row+o.rowGap), sq=o.row*.92;
+      c.save(); c.shadowColor='rgba(0,0,0,.28)'; c.shadowBlur=6*q; c.shadowOffsetY=2*q; c.fillStyle=it.hex; rrect(c,x,yy+(o.row-sq)/2,sq,sq,sq*.14); c.fill(); c.restore(); c.lineWidth=Math.max(2,sq*.04); c.strokeStyle=flat?'rgba(11,63,143,.55)':'rgba(255,255,255,.85)'; rrect(c,x,yy+(o.row-sq)/2,sq,sq,sq*.14); c.stroke();
+      const px=x+sq+12*sc, pw=colW-sq-12*sc, ph2=o.row*.7, py=yy+(o.row-ph2)/2; c.fillStyle=flat?'#ffffff':'rgba(8,24,70,.85)'; rrect(c,px,py,pw,ph2,ph2/2); c.fill(); c.lineWidth=Math.max(3,5*sc); c.strokeStyle=flat?BAR:'#ffffff'; rrect(c,px,py,pw,ph2,ph2/2); c.stroke();
+      const ft=fit(c,it.name,FNT,700,pw-34*sc,1,nameSz,16,'coNf'); c.font=`700 ${ft.size}px ${FNT}`; c.fillStyle=flat?TH.ink:'#ffffff'; c.fillText(ft.lines[0]||'',px+pw/2,py+ph2/2+ft.size*.34); });
+    hitBox('f-co'+(gi?'L2':'L1'),gi?'Colores de fibra':'Colores de material',M,y,W-2*M,nR*(o.row+o.rowGap),true,{ctrls:[]}); y+=nR*(o.row+o.rowGap); });
+  if(o.pH){ y+=24*sc; waPill(c,cx,y,o.pH,ph,'c1'); }
+  c.textAlign='left';
+}
 function drawSorteo(c,W,H,F){
   const TH=bzTh(), d=bzData(), flat=!!S.bzFlat, ink=flat?TH.ink:'#ffffff', acc=TH.acc, on=TH.on, M=Math.round(W*.085), sc0=W/1080, q=(S.qNow||1), FNT=TH.font, HW=(TH.fonts&&TH.fonts[0]&&TH.fonts[0].w)||TH.hw||800, BW=TH.bw||700, cx=W/2, IW=W-2*M;
   c.textBaseline='alphabetic'; c.textAlign='left'; const yEnd=bzContact(c,W,H,F,d,TH)-14; c.textAlign='center';
@@ -2491,6 +2556,10 @@ function makeCopy(kind){
     body.push('🏡 '+cap(d.title)); if(d.r1) body.push('🛏 '+cap(d.r1)+(d.r1en?' / '+cap(d.r1en):'')); if(d.r2) body.push('✨ '+cap(d.r2)+(d.r2en?' / '+cap(d.r2en):'')); body.push(''); body.push('Reservá tu estadía / Book your stay');
   } else if(t==='sorteo'){
     body.push('🎄 SORTEO '+cap(d.tag||'')+': '+cap(d.prize||d.title)); if(d.det) body.push(cap(d.det)); body.push(''); body.push('Para participar:'); [d.s1,d.s2,d.s3].forEach((x,i)=>{ if(String(x||'').trim()) body.push((i+1)+'️⃣ '+cap(x)); }); if(d.coupon){ body.push(''); body.push('🛒 '+cap(d.coupon)); } if(d.date){ body.push(''); body.push('🗓 '+cap(d.date)); } if(d.pick) body.push('📍 '+cap(d.pick)); if(d.legal){ body.push(''); body.push(cap(d.legal)); }
+  } else if(t==='antes'||t==='despues'){
+    body.push('📸 '+cap(d.lbl||'')+(d.sub?': '+cap(d.sub):'')); if(String(d.col||'').trim()) body.push('🎨 Color: '+cap(pcolParse(d.col).name)); body.push(''); body.push('Pintura y aplicación para tu pileta. Consultanos por WhatsApp 📲 '+cap(d.c1||''));
+  } else if(t==='colores'){
+    body.push('🎨 '+cap(d.title||'')); [[d.g1,d.l1],[d.g2,d.l2]].forEach(([g,l])=>{ if(String(l||'').trim()){ body.push(''); if(g) body.push(cap(g)+':'); String(l).split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>body.push('• '+cap(pcolParse(x).name))); } }); body.push(''); body.push('Consultanos por WhatsApp 📲 '+cap(d.c1||''));
   } else if(t==='evento'){
     body.push('📣 '+low(d.tag||'Evento')+': '+cap(d.title));
     if(d.date) body.push('🗓 '+cap(d.date)); if(d.time) body.push('🕒 '+cap(d.time)); if(d.place) body.push('📍 '+cap(d.place)); if(d.text) body.push(cap(d.text));
@@ -2708,6 +2777,21 @@ function buildBizUI(box){
     F('soHow','Título de los pasos','how'); F('soS1','Paso 1','s1'); F('soS2','Paso 2','s2'); F('soS3','Paso 3','s3'); F('soLegal','Letra chica','legal',true,90);
     ctl(w,'Tamaño del título',S.sz,'soT',{min:40,max:160,step:5,unit:'%',def:100}); ctl(w,'Tamaño de la foto',S.sz,'soImg',{min:50,max:100,step:5,unit:'%',def:100}); ctl(w,'Zoom de la foto',S.sz,'soZ',{min:100,max:300,step:5,unit:'%',def:100}); ctl(w,'Mover la foto ← →',S.sz,'soPx',{min:-100,max:100,step:5,unit:'',def:0}); ctl(w,'Mover la foto ↑ ↓',S.sz,'soPy',{min:-100,max:100,step:5,unit:'',def:0}); ctl(w,'Tamaño del premio',S.sz,'soP',{min:40,max:160,step:5,unit:'%',def:100}); ctl(w,'Tamaño de la fecha',S.sz,'soDt',{min:40,max:160,step:5,unit:'%',def:100}); ctl(w,'Tamaño de los pasos',S.sz,'soS',{min:40,max:160,step:5,unit:'%',def:100});
     const h=document.createElement('p'); h.className='hint'; h.textContent='Reemplazá @[cuenta] antes de publicar. Fechas y bases: revisalas con la dueña.'; w.appendChild(h);
+  } else if(t==='antes'||t==='despues'){
+    { const row=document.createElement('div'); row.style.cssText='display:flex;gap:8px;flex-wrap:wrap'; ['ANTES','DESPUÉS','AHORA'].forEach(x=>{ const b=document.createElement('button'); b.type='button'; b.className='ghost'; b.textContent=x; b.onclick=()=>{ d.lbl=x; const e=document.getElementById('f-anLbl'); if(e) e.value=x; render(); }; row.appendChild(b); }); w.appendChild(row); }
+    F('anLbl','Título grande (ANTES / DESPUÉS)','lbl'); F('anSub','Texto (ej: Lijado, Pintura aplicada)','sub');
+    { const lb=document.createElement('label'); lb.textContent='Color de la pintura (aparece con cuadradito)'; const inp=document.createElement('input'); inp.type='text'; inp.id='f-anCol'; inp.setAttribute('list','pcolList'); inp.placeholder='Elegí uno o escribí: Verde Aqua, Arena… (o con #hex)'; inp.value=d.col||''; const dl=document.createElement('datalist'); dl.id='pcolList'; PCOL_NAMES.forEach(n=>{ const op=document.createElement('option'); op.value=n; dl.appendChild(op); }); inp.oninput=()=>{ d.col=inp.value; render(); }; lb.appendChild(inp); lb.appendChild(dl); w.appendChild(lb);
+      const sw=document.createElement('div'); sw.style.cssText='display:flex;gap:8px;flex-wrap:wrap'; PCOL_NAMES.forEach(n=>{ const b=document.createElement('button'); b.type='button'; b.className='ghost'; b.style.cssText='display:flex;align-items:center;gap:6px'; const i=document.createElement('span'); i.style.cssText='width:16px;height:16px;border-radius:4px;border:1px solid #888;background:'+pcolParse(n).hex; b.appendChild(i); b.appendChild(document.createTextNode(n)); b.onclick=()=>{ d.col=n; inp.value=n; render(); }; sw.appendChild(b); }); w.appendChild(sw);
+      const nc=document.createElement('button'); nc.type='button'; nc.className='ghost'; nc.textContent='Sin color'; nc.onclick=()=>{ d.col=''; inp.value=''; render(); }; w.appendChild(nc); }
+    { const lb=document.createElement('label'); lb.textContent='Foto de la pileta'; const fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.id='anFile';
+      fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,1600/Math.max(im.width,im.height)), cv=document.createElement('canvas'); cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height); d.img=cv.toDataURL('image/jpeg',.88); render(); }; im.src=rd.result; }; rd.readAsDataURL(f); };
+      lb.appendChild(fi); w.appendChild(lb); const rm=document.createElement('button'); rm.type='button'; rm.className='ghost'; rm.textContent='Quitar la foto'; rm.onclick=()=>{ d.img=''; render(); }; w.appendChild(rm); }
+    F('c1','WhatsApp (en la pastilla blanca)','c1');
+    ctl(w,'Alto de la foto',S.sz,'anImg',{min:40,max:100,step:5,unit:'%',def:100}); ctl(w,'Zoom de la foto',S.sz,'anZ',{min:100,max:300,step:5,unit:'%',def:100}); ctl(w,'Mover la foto ← →',S.sz,'anPx',{min:-100,max:100,step:5,unit:'',def:0}); ctl(w,'Mover la foto ↑ ↓',S.sz,'anPy',{min:-100,max:100,step:5,unit:'',def:0}); ctl(w,'Tamaño del título',S.sz,'anL',{min:40,max:140,step:5,unit:'%',def:100}); ctl(w,'Tamaño del texto',S.sz,'anS',{min:40,max:140,step:5,unit:'%',def:100});
+  } else if(t==='colores'){
+    F('coT','Título','title',true,60); F('coG1','Subtítulo 1','g1'); F('coL1','Colores 1 (uno por línea; opcional "Nombre #hex")','l1',true,140); F('coG2','Subtítulo 2','g2'); F('coL2','Colores 2 (uno por línea)','l2',true,90); F('c1','WhatsApp (en la pastilla blanca)','c1');
+    const h=document.createElement('p'); h.className='hint'; h.textContent='Cada color lleva su cuadradito. Si el nombre no es de la lista, agregá el color así: Verde Lima #8fd14f'; w.appendChild(h);
+    ctl(w,'Tamaño del título',S.sz,'coT',{min:40,max:140,step:5,unit:'%',def:100});
   } else if(t==='aviso'){
     F('bLines','Texto principal (cada línea va en una línea)','lines',true,110); F('bSub','Texto chico abajo (opcional)','sub'); F('bSticker','Sello redondo (opcional, ej: NUEVO INGRESO)','sticker',true,60);
     bzSelect(w,'Recuadro del texto',d,'box',[['color','Color de la marca'],['white','Blanco'],['dark','Oscuro'],['none','Sin recuadro']]); bzSelect(w,'Posición',d,'pos',[['low','Abajo'],['mid','En el medio'],['top','Arriba']]);
@@ -3025,7 +3109,7 @@ function draw(){
   if(S.tpl==='partido'){ if(S.tr!==2) drawDark(c,W,H,S.ly.ov/100); } else {if(S.tpl==='subt'){ if(S.tr!==2) subtDim(c,W,H); } else if(S.tr!==2&&S.tpl!=='flyer') drawOverlay(c,W,H,tint,S.tpl==='tabla'||isRed(S.tpl)||S.tpl==='resumen'||S.tpl==='equipos'||S.tpl==='arbitros'||S.tpl==='precios'||S.tpl==='agenda'); if(S.format!=='portada') drawHeader(c,W,F.top,currentAccount());}
   try{ txGet().filter(b=>b.k&&!b.f).forEach(b=>drawShape(c,W,H,b)); }catch(e){}
   const _mo=moAny(); if(_mo) moSnapshot();
-  const _tf0=({noticia:drawNoticia,resultado:drawResultado,consigna:drawConsigna,vs:drawVs,cruce:drawCruce,cita:drawCita,entradas:drawEntradas,entranking:drawEnRanking,tabla:drawTabla,partido:drawPartido,reducido:drawReducido,red_qf:drawReducido,red_sf:drawReducido,red_fin:drawReducido,red_all:drawReducido,resumen:drawResumen,equipos:drawEquipos,arbitros:drawArbitros,precios:drawLista,promos:drawPromos,combos:drawCombos,subt:drawSubt,agenda:drawLista,aviso:drawAviso,evento:drawEvento,hospedaje:drawHospedaje,flyer:drawFlyer,clases:drawClases,pension:drawPupilaje,pension2:drawPensionB,sorteo:drawSorteo,cover:drawPortada,once:drawOnce,ascenso:drawAscenso})[S.tpl]; const _tfn=(BIZ_T.includes(S.tpl)&&scMode()&&S.scProds.length)?((c2,W2,H2,F2)=>{ drawSceneProducts(c2,W2,H2,F2); _tf0(c2,W2,H2,F2); }):_tf0; S.segBase=S.segN; _tfn(c,W,H,F);
+  const _tf0=({noticia:drawNoticia,resultado:drawResultado,consigna:drawConsigna,vs:drawVs,cruce:drawCruce,cita:drawCita,entradas:drawEntradas,entranking:drawEnRanking,tabla:drawTabla,partido:drawPartido,reducido:drawReducido,red_qf:drawReducido,red_sf:drawReducido,red_fin:drawReducido,red_all:drawReducido,resumen:drawResumen,equipos:drawEquipos,arbitros:drawArbitros,precios:drawLista,promos:drawPromos,combos:drawCombos,subt:drawSubt,agenda:drawLista,aviso:drawAviso,evento:drawEvento,hospedaje:drawHospedaje,flyer:drawFlyer,clases:drawClases,pension:drawPupilaje,pension2:drawPensionB,sorteo:drawSorteo,antes:drawAntes,despues:drawAntes,colores:drawColores,cover:drawPortada,once:drawOnce,ascenso:drawAscenso})[S.tpl]; const _tfn=(BIZ_T.includes(S.tpl)&&scMode()&&S.scProds.length)?((c2,W2,H2,F2)=>{ drawSceneProducts(c2,W2,H2,F2); _tf0(c2,W2,H2,F2); }):_tf0; S.segBase=S.segN; _tfn(c,W,H,F);
   if(_mo) moApply(c,_tfn,W,H,F);
   drawTexts(c,W,H);
   if(!S.exporting){ try{ tAutoHits(); }catch(e){} }
@@ -3045,7 +3129,7 @@ function buildAccounts(){
     box.appendChild(b)});
 }
 /* ---- celular: menú de diseños + botón volver ---- */
-const MOBI={sorteo:['🎁','Sorteo con premio y pasos'],cover:['🎬','Portada de reel'],combos:['🧺','Combos con precio'],subt:['💬','Texto para stories y reels'],noticia:['📰','Titular + escudo'],consigna:['❓','Pregunta A o B'],vs:['⚔️','Dos equipos'],cruce:['🏟️','Un cruce, ida y vuelta'],cita:['🗣️','Frase con foto'],partido:['⚽','Resultados del día'],tabla:['📊','Tabla de posiciones'],reducido:['🏆','Todas las instancias'],resumen:['📋','Resumen de la fecha'],equipos:['🧩','Equipos 2027'],arbitros:['🟨','Árbitros'],once:['⭐','Formación 4-4-2 y más'],ascenso:['🚀','Ascendió a Primera'],precios:['🏷️','Lista de precios'],promos:['🔥','Super promos con precios'],aviso:['📢','Aviso con texto'],agenda:['🗓️','Horarios de la semana'],evento:['🎉','Fecha, hora y lugar'],hospedaje:['🛏️','Hospedaje con datos'],clases:['🐴','Info de las clases'],pension:['🌿','Pastoreo y pensión a box'],pension2:['🌿','Pensión: diseño en dos columnas']};
+const MOBI={antes:['🧽','Pintura: foto del antes'],despues:['✨','Pintura: foto del después'],colores:['🎨','Carta de colores de pintura'],sorteo:['🎁','Sorteo con premio y pasos'],cover:['🎬','Portada de reel'],combos:['🧺','Combos con precio'],subt:['💬','Texto para stories y reels'],noticia:['📰','Titular + escudo'],consigna:['❓','Pregunta A o B'],vs:['⚔️','Dos equipos'],cruce:['🏟️','Un cruce, ida y vuelta'],cita:['🗣️','Frase con foto'],partido:['⚽','Resultados del día'],tabla:['📊','Tabla de posiciones'],reducido:['🏆','Todas las instancias'],resumen:['📋','Resumen de la fecha'],equipos:['🧩','Equipos 2027'],arbitros:['🟨','Árbitros'],once:['⭐','Formación 4-4-2 y más'],ascenso:['🚀','Ascendió a Primera'],precios:['🏷️','Lista de precios'],promos:['🔥','Super promos con precios'],aviso:['📢','Aviso con texto'],agenda:['🗓️','Horarios de la semana'],evento:['🎉','Fecha, hora y lugar'],hospedaje:['🛏️','Hospedaje con datos'],clases:['🐴','Info de las clases'],pension:['🌿','Pastoreo y pensión a box'],pension2:['🌿','Pensión: diseño en dos columnas']};
 const isMob=()=>matchMedia('(max-width:860px)').matches;
 function mobMenu(show){ const m=document.getElementById('menuM'); if(!m) return; m.hidden=!show; document.body.style.overflow=show?'hidden':''; if(show){ mobBuild(); m.scrollTop=0; } }
 function mobBuild(){
@@ -3073,7 +3157,12 @@ function buildFormats(){
 function buildTpls(){
   const box=$('#tpls'); box.innerHTML=''; if(typeof mobTitle==='function') mobTitle();
   fixTpl(); const mkChip=(k,label,n)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=label; b.dataset.k=k; b.dataset.n=n||0; b.setAttribute('aria-pressed',k===S.tpl&&(S.inst||0)===(n||0)); b.onclick=()=>chipGo(k,n); box.appendChild(b); };
-  const keys=tplKeys(), TG=[['Posteos',['noticia','consigna','cita','vs']],['Partidos',['cruce','partido','resumen','tabla','arbitros']],['Reducido y ascenso',['reducido','ascenso','equipos']],['Datos',['entradas','entranking','once']],['Portadas y stories',['cover','subt']],['Ofertas y precios',['combos','precios','flyer']],['Avisos y eventos',['aviso','agenda','evento','clases','hospedaje']]];
+  const keys=tplKeys(); const PG=['antes','despues','colores'];
+  if(currentAccount().id==='fb'){ const SL={antes:'Antes',despues:'Después',colores:'Carta de colores'}; const inG=PG.includes(S.tpl); let done=false;
+    keys.forEach(k=>{ if(PG.includes(k)){ if(done) return; done=true; const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent='🎨 Pintura'; b.dataset.k='antes'; b.dataset.n=0; b.setAttribute('aria-pressed',inG); b.onclick=()=>chipGo(inG?S.tpl:'antes',0); box.appendChild(b); return; } mkChip(k,TEMPLATES[k].label,0); bzDups(k).forEach(n=>mkChip(k,TEMPLATES[k].label+' '+n,n)); });
+    if(inG){ const h=document.createElement('div'); h.className='tplg'; h.textContent='Pintura: elegí cuál'; box.appendChild(h); PG.forEach(k=>mkChip(k,SL[k],0)); }
+    return; }
+  const TG=[['Posteos',['noticia','consigna','cita','vs']],['Partidos',['cruce','partido','resumen','tabla','arbitros']],['Reducido y ascenso',['reducido','ascenso','equipos']],['Datos',['entradas','entranking','once']],['Portadas y stories',['cover','subt']],['Ofertas y precios',['combos','precios','flyer']],['Avisos y eventos',['aviso','agenda','evento','clases','hospedaje']]];
   const emit=k=>{ mkChip(k,TEMPLATES[k].label,0); bzDups(k).forEach(n=>mkChip(k,TEMPLATES[k].label+' '+n,n)); };
   if(keys.length<=6){ keys.forEach(emit); return; }
   const used=new Set(); TG.forEach(([g,ks])=>{ const have=ks.filter(k=>keys.includes(k)); if(!have.length) return; const h=document.createElement('div'); h.className='tplg'; h.textContent=g; box.appendChild(h); have.forEach(k=>{ used.add(k); emit(k); }); });

@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 04/12 · 10:50</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 04/12 · 17:40</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -2777,6 +2777,7 @@ function buildBizUI(box){
   const F=(id,l,k,m,r)=>bzField(w,'f-'+id,l,d[k],v=>{d[k]=v;},m,r);
   { const row=document.createElement('div'); row.style.cssText='display:flex;gap:8px;flex-wrap:wrap'; const b1=document.createElement('button'); b1.type='button'; b1.className='ghost'; b1.textContent='⧉ Duplicar esta solapa'; b1.title='Crea una copia de este diseño con sus textos, para armar otra'; b1.onclick=bzDupNew; row.appendChild(b1);
     if(S.inst){ const b2=document.createElement('button'); b2.type='button'; b2.className='ghost'; b2.textContent='Borrar esta copia'; b2.onclick=()=>{ if(b2.dataset.s!=='1'){ b2.dataset.s='1'; b2.textContent='¿Seguro? Tocá de nuevo para borrar'; setTimeout(()=>{ b2.dataset.s=''; b2.textContent='Borrar esta copia'; },3500); return; } bzDupDel(); }; row.appendChild(b2); } w.appendChild(row); }
+  { const rb=document.createElement('button'); rb.type='button'; rb.className='ghost'; rb.id='bzResetMo'; rb.textContent='↺ Volver todo a su lugar (textos y logo movidos con el dedo)'; rb.onclick=()=>{ const pre=txKey()+'|'; Object.keys(S.mo).forEach(k=>{ if(k.startsWith(pre)) delete S.mo[k]; }); try{ persist(); }catch(e){} render(); }; w.appendChild(rb); }
   { const a=currentAccount(), R=S.red, ov=bzOv(), fl=bzFlatOn(), th=bzTh(); const det=document.createElement('details'); det.open=false; const sm=document.createElement('summary'); sm.textContent='Colores de este diseño'; det.appendChild(sm); const g=document.createElement('div'); g.className='grp'; det.appendChild(g);
     const eff={bg:fl?fl.bg:'#111111',ink:th.ink,acc:th.acc,on:th.on}, o={}; ['bg','ink','acc','on'].forEach(k=>Object.defineProperty(o,k,{get:()=>ov[k]||eff[k],set:v=>{ if(v===undefined) delete ov[k]; else ov[k]=v; },enumerable:true}));
     if(fl) colorCtl(g,'Fondo',o,'bg'); colorCtl(g,'Textos',o,'ink'); colorCtl(g,'Detalles, precios y líneas',o,'acc'); colorCtl(g,'Texto sobre los detalles',o,'on');

@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 05/12 · 11:50</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 05/12 · 12:30</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -1775,7 +1775,7 @@ const BZ_DEF={
     promos:{title:'SUPER PROMOS',sub:'en productos de pileta',k1p:'$6.199',k1t:'Cloro Pastillas',k2p:'$5.999',k2t:'Granulado\nLento o Rápido',items:'Cloro líquido 5L - $4.900\nÁcido 5L - $7.499\nClarificador - $6.500\nAlguicida - $6.500\nSulfato de cobre - $9.500\nLimpiafondo - $29.750\nGel Clarificante - $4.390\nBoya Vulcano - $9.400\nSacahojas c/ manguito - $18.000',c1:'+54 9 11 6601-2377',c2:'',pan:true},
     precios:{title:'SUPER PROMOS',sub:'en productos de pileta',items:'Cloro líquido 5L - $4.900\nÁcido 5L - $7.499\nClarificador - $6.500\nAlguicida - $6.500\nSulfato de cobre - $9.500\nLimpiafondo - $27.300',c1:'+54 9 11 6601-2377',c2:''},
     aviso:{lines:'ASÍ ESTABA LA PILETA',sub:'Sin mantenimiento del piso',sticker:'',pos:'low',box:'none',c1:'+54 9 11 6601-2377',c2:''},
-    sorteo:{tag:'TEMPORADA DE PILETA',title:'SORTEO',badge:'2 GANADORES',p1:'KIT DE ARRANQUE',p1d:'Para arrancar la temporada',p2:'INFLABLE A ELECCIÓN',p2d:'El que más te guste',date:'SE ANUNCIA POR HISTORIAS',how:'CÓMO PARTICIPAR',s1:'Seguí a @FabeckPool',s2:'Dale like a este posteo',s3:'Etiquetá a 2 amigos',legal:'Sin obligación de compra. Instagram no patrocina ni administra este sorteo.',c1:'+54 9 11 6601-2377',c2:''},
+    sorteo:{tag:'TEMPORADA DE PILETA',title:'SORTEO',badge:'2 GANADORES',p1:'KIT ACCESORIOS',p1d:'Barrefondo 8 ruedas Vulcano\nManguera 8 MT\nBoya Vulcano\n2kg pastilla\n2kg granulado\n1 clarificador\n1 alguicida',p2:'INFLABLE A ELECCIÓN',p2d:'El que más te guste',date:'SE ANUNCIA POR HISTORIAS',how:'CÓMO PARTICIPAR',s1:'Seguí a @FabeckPool',s2:'Dale like a este posteo',s3:'Etiquetá a 2 amigos',legal:'Sin obligación de compra. Instagram no patrocina ni administra este sorteo.',c1:'+54 9 11 6601-2377',c2:''},
     antes:{lbl:'ANTES',sub:'Lijado',col:'',img:'',c1:'+54 9 11 6601-2377',c2:''},
     despues:{lbl:'DESPUÉS',sub:'Pintura aplicada',col:'Celeste Aruba',img:'',c1:'+54 9 11 6601-2377',c2:''},
     colores:{title:'¿DE QUÉ COLOR PUEDO PINTAR MI PILETA?',g1:'Piletas de Material',l1:'Blanco\nArena\nTravertino\nCeleste Aruba\nVerde Aguamarina\nAzul Caribe\nGris Acero\nNegro',g2:'Piletas de Fibra',l2:'Blanco Entonable\nCeleste Aruba',c1:'+54 9 11 6601-2377',c2:''},
@@ -2180,9 +2180,12 @@ function drawSorteoFb(c,W,H,F){
     o.tagSz=Math.round(26*sc); c.font=`700 ${o.tagSz}px ${FNT}`; o.tagW=tag?c.measureText(tag).width+56*sc:0; o.tagH=tag?o.tagSz*1.9:0;
     let tS=Math.round(170*sc*gk('sfT')); if(title){ c.font=`${HW} ${tS}px ${FNT}`; const w=c.measureText(title).width; if(w>IW*.92) tS=Math.floor(tS*IW*.92/w); } o.tS=title?tS:0; o.tH=title?tS*.88:0;
     o.pad=34*sc; o.iw=Math.round(96*sc); const TW=IW-o.pad*2-o.iw-26*sc;
-    o.z1=p1?fit(c,p1,FNT,HW,TW,1,Math.round(60*sc*gk('sfP')),22,'sfP1f'):null; o.z1d=p1d?fit(c,p1d,FNT,600,TW,1,Math.round(30*sc),14,'sfP1df'):null;
-    o.z2=p2?fit(c,p2,FNT,HW,TW,1,Math.round(52*sc*gk('sfP')),20,'sfP2f'):null; o.z2d=p2d?fit(c,p2d,FNT,600,TW,1,Math.round(30*sc),14,'sfP2df'):null;
-    o.r1=o.z1?o.z1.size*1.15+(o.z1d?o.z1d.size*1.4:0):0; o.r2=o.z2?o.z2.size*1.15+(o.z2d?o.z2d.size*1.4:0):0; o.r1=Math.max(o.r1,o.z1?o.iw:0); o.r2=Math.max(o.r2,o.z2?o.iw:0);
+    o.z1=p1?fit(c,p1,FNT,HW,TW,1,Math.round(60*sc*gk('sfP')),22,'sfP1f'):null; const mkd=txt=>{ if(!txt) return null; const ls=txt.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).slice(0,14); if(!ls.length) return null; const mx=Math.round(30*sc*gk('sfPd'));
+      if(ls.length>=4){ const pack=sz=>{ c.font=`600 ${sz}px ${FNT}`; const sp=c.measureText(' · ').width, out=[]; let cur='', cw=0; for(const it of ls){ const w=c.measureText(it).width; if(w>TW) return null; if(cur&&cw+sp+w>TW){ out.push(cur); cur=it; cw=w; } else { cur=cur?cur+' · '+it:it; cw=cur?cw+(cw?sp:0)+(cur===it?0:w)-(cur===it?0:0):w; cw=c.measureText(cur).width; } } if(cur) out.push(cur); return out; };
+        for(const nl of [2,3,4]){ for(let sz=mx; sz>=16; sz--){ const o2=pack(sz); if(o2&&o2.length<=nl) return {size:sz,lines:o2}; } } }
+      let sz=mx; while(sz>12){ c.font=`600 ${sz}px ${FNT}`; if(ls.every(l=>c.measureText(l).width<=TW)) break; sz-=1; } return {size:sz,lines:ls}; }; o.z1d=mkd(p1d);
+    o.z2=p2?fit(c,p2,FNT,HW,TW,1,Math.round(52*sc*gk('sfP')),20,'sfP2f'):null; o.z2d=mkd(p2d);
+    o.r1=o.z1?o.z1.size*1.15+(o.z1d?o.z1d.size*(.2+1.3*o.z1d.lines.length):0):0; o.r2=o.z2?o.z2.size*1.15+(o.z2d?o.z2d.size*(.2+1.3*o.z2d.lines.length):0):0; o.r1=Math.max(o.r1,o.z1?o.iw:0); o.r2=Math.max(o.r2,o.z2?o.iw:0);
     o.mid=(o.z1&&o.z2)?58*sc:0; o.cH=(o.z1||o.z2)?o.pad*2+o.r1+o.mid+o.r2:0;
     o.daz=date?fit(c,date,FNT,HW,IW-110*sc,1,Math.round(40*sc*gk('sfDt')),16,'sfDtf'):null; o.daH=o.daz?o.daz.size*2.1:0;
     o.hz=how?Math.round(26*sc):0; o.sz=Math.round(32*sc*gk('sfS')); o.rowH=o.sz*1.75; o.sH=steps.length?(o.hz?o.hz*1.9:0)+steps.length*o.rowH:0;
@@ -2199,8 +2202,8 @@ function drawSorteoFb(c,W,H,F){
     const tx=M+o.pad+o.iw+26*sc, icx=M+o.pad+o.iw/2; let yy=cy0+o.pad;
     const row=(z,zd,rh,kind,id,idd,lbl,lbld,szk)=>{ if(!z) return; const icy=yy+rh/2; c.fillStyle=CY; c.beginPath(); c.arc(icx,icy,o.iw/2,0,7); c.fill();
       if(kind==='kit'){ drop(icx,icy,o.iw*.26,'#fff'); } else { c.strokeStyle='#fff'; c.lineWidth=o.iw*.17; c.beginPath(); c.arc(icx,icy,o.iw*.25,0,7); c.stroke(); c.strokeStyle=flat?'#0b3f8f':'#06336e'; c.lineWidth=o.iw*.17; c.beginPath(); c.arc(icx,icy,o.iw*.25,-.5,.7); c.stroke(); }
-      const hh=z.size*1.15+(zd?zd.size*1.4:0), t0=yy+(rh-hh)/2+z.size*.9; c.textAlign='left'; c.font=`${HW} ${z.size}px ${FNT}`; c.fillStyle=NAVY; c.fillText(z.lines[0]||'',tx,t0); hitLines(c,id,lbl,z.lines,tx,t0,z.size,z.size,'left',false,{ctrls:[{label:'Tamaño de los premios',o:S.sz,k:'sfP',min:40,max:160,step:5,unit:'%',def:100}]});
-      if(zd){ const t1=t0+zd.size*1.3; c.font=`600 ${zd.size}px ${FNT}`; c.fillStyle='#1590d2'; c.fillText(zd.lines[0]||'',tx,t1); hitLines(c,idd,lbld,zd.lines,tx,t1,zd.size,zd.size,'left',false,{ctrls:[]}); } c.textAlign='center'; yy+=rh; };
+      const hh=z.size*1.15+(zd?zd.size*(.2+1.3*zd.lines.length):0), t0=yy+(rh-hh)/2+z.size*.9; c.textAlign='left'; c.font=`${HW} ${z.size}px ${FNT}`; c.fillStyle=NAVY; c.fillText(z.lines[0]||'',tx,t0); hitLines(c,id,lbl,z.lines,tx,t0,z.size,z.size,'left',false,{ctrls:[{label:'Tamaño de los premios',o:S.sz,k:'sfP',min:40,max:160,step:5,unit:'%',def:100}]});
+      if(zd){ const t1=t0+zd.size*1.35, lh=zd.size*1.3; c.font=`600 ${zd.size}px ${FNT}`; c.fillStyle='#1590d2'; zd.lines.forEach((l,i)=>c.fillText(l,tx,t1+i*lh)); hitLines(c,idd,lbld,zd.lines,tx,t1,zd.size,lh,'left',true,{ctrls:[{label:'Tamaño del detalle',o:S.sz,k:'sfPd',min:50,max:140,step:5,unit:'%',def:100}]}); } c.textAlign='center'; yy+=rh; };
     row(o.z1,o.z1d,o.r1,'kit','f-sfP1','f-sfP1d','Premio 1','Detalle premio 1');
     if(o.mid){ const my=yy+o.mid/2; c.fillStyle='rgba(21,144,210,.28)'; c.fillRect(M+o.pad,my-1.5*sc,IW-o.pad*2,3*sc); c.fillStyle='#fff'; c.beginPath(); c.arc(cx,my,22*sc,0,7); c.fill(); c.strokeStyle=CY; c.lineWidth=Math.max(3,4*sc); c.stroke(); c.fillStyle=NAVY; c.font=`${HW} ${Math.round(32*sc)}px ${FNT}`; c.fillText('+',cx,my+11*sc); yy+=o.mid; }
     row(o.z2,o.z2d,o.r2,'inf','f-sfP2','f-sfP2d','Premio 2','Detalle premio 2');
@@ -2818,9 +2821,9 @@ function buildBizUI(box){
     const h=document.createElement('p'); h.className='hint'; h.textContent='Subí la foto o el video de fondo (arriba). El texto se mueve tocándolo y arrastrándolo. Podés cambiar el color del texto tocándolo.'; w.appendChild(h);
     ctl(w,'Tamaño del texto en español',S.sz,'bEs',{min:50,max:160,step:5,unit:'%',def:100}); ctl(w,'Tamaño del texto en inglés',S.sz,'bEn',{min:50,max:160,step:5,unit:'%',def:100}); ctl(w,'Opacidad de la caja',d,'bo',{min:0,max:100,step:5,unit:'%',def:58}); ctl(w,'Oscurecer la foto',d,'dim',{min:0,max:70,step:5,unit:'%',def:12});
   } else if(t==='sorteo'&&currentAccount().id==='fb'){
-    F('sfTag','Etiqueta','tag'); F('sfTitle','Título','title'); F('sfBadge','Sello (ej: 2 GANADORES)','badge'); F('sfP1','Premio 1','p1'); F('sfP1d','Detalle del premio 1','p1d'); F('sfP2','Premio 2','p2'); F('sfP2d','Detalle del premio 2','p2d'); F('sfDate','Fecha / cómo se anuncia','date');
+    F('sfTag','Etiqueta','tag'); F('sfTitle','Título','title'); F('sfBadge','Sello (ej: 2 GANADORES)','badge'); F('sfP1','Premio 1','p1'); F('sfP1d','Detalle del premio 1 (un renglón por línea)','p1d',true,4); F('sfP2','Premio 2','p2'); F('sfP2d','Detalle del premio 2 (un renglón por línea)','p2d',true,3); F('sfDate','Fecha / cómo se anuncia','date');
     F('sfHow','Título de los pasos','how'); F('sfS1','Paso 1','s1'); F('sfS2','Paso 2','s2'); F('sfS3','Paso 3','s3'); F('sfLegal','Letra chica','legal',true,90); F('sfC1','WhatsApp','c1');
-    ctl(w,'Tamaño del título',S.sz,'sfT',{min:40,max:160,step:5,unit:'%',def:100}); ctl(w,'Tamaño de los premios',S.sz,'sfP',{min:40,max:160,step:5,unit:'%',def:100}); ctl(w,'Tamaño de la fecha',S.sz,'sfDt',{min:40,max:160,step:5,unit:'%',def:100}); ctl(w,'Tamaño de los pasos',S.sz,'sfS',{min:50,max:160,step:5,unit:'%',def:100});
+    ctl(w,'Tamaño del título',S.sz,'sfT',{min:40,max:160,step:5,unit:'%',def:100}); ctl(w,'Tamaño de los premios',S.sz,'sfP',{min:40,max:160,step:5,unit:'%',def:100}); ctl(w,'Tamaño del detalle de los premios',S.sz,'sfPd',{min:50,max:140,step:5,unit:'%',def:100}); ctl(w,'Tamaño de la fecha',S.sz,'sfDt',{min:40,max:160,step:5,unit:'%',def:100}); ctl(w,'Tamaño de los pasos',S.sz,'sfS',{min:50,max:160,step:5,unit:'%',def:100});
     const h=document.createElement('p'); h.className='hint'; h.textContent='Premios y fecha: cargá los definitivos antes de publicar. Para el fondo usá la foto de fondo del taller.'; w.appendChild(h);
   } else if(t==='sorteo'){
     F('soTag','Etiqueta (ej: NAVIDAD)','tag'); F('soTitle','Título','title'); F('soPrize','Premio (banda)','prize',true,60); F('soDet','Subtítulo','det',true,60);

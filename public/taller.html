@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 04/12 · 17:40</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 05/12 · 11:50</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -1949,7 +1949,7 @@ function drawPromos(c,W,H,F){
     c.save(); c.shadowColor='rgba(0,20,80,.6)'; c.shadowBlur=10*(S.qNow||1); c.shadowOffsetY=3*(S.qNow||1); outl(ft.lines[0]||'',rxs,y+ft.size*.9,ft.size,'#ffffff','rgba(8,40,110,.85)',Math.max(4,ft.size*.1)); c.restore();
     hitLines(c,'f-bSub','Subtítulo',ft.lines,rxs,y+ft.size*.9,ft.size,ft.size,'right',false,{ctrls:[SZ('bSub')]}); }
   /* lista grande abajo a la derecha: "Producto $precio" en una línea */
-  const list=parseLista(d.items).filter(it=>it.t==='it'||it.t==='sec'), rows=Math.max(1,list.length), yEnd=H-26, px0=Math.round(W*.35), pw0=W-px0-18, rx=W-18-22;
+  const list=parseLista(d.items).filter(it=>it.t==='it'||it.t==='sec'), rows=Math.max(1,list.length), yEnd=H-(S.format==='story'?Math.max(F.bottom,300):26), px0=Math.round(W*.35), pw0=W-px0-18, rx=W-18-22;
   let nS=58*PW, wmax=0; const gap=.24;
   const wid=sz=>{ let m=0; list.forEach(it=>{ c.font=`900 ${sz}px ${TH.font}`; m=Math.max(m,c.measureText((it.name||'')).width+(it.right?c.measureText(' '+it.right).width:0)); }); return m; };
   while(nS>16&&wid(nS)>pw0-50) nS-=2;

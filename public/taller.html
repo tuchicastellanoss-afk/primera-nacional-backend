@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 06/12 · 21:30</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 06/12 · 21:50</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -2150,12 +2150,13 @@ function cphImgOf(d){ if(!d.cimg) return null; if(!d._cim||d._csrc!==d.cimg){ co
 /* Foto circular de detalle: opcional en cada solapa de negocios (borde blanco + sombra) */
 function cphData(){ try{ if(BIZ_T.includes(S.tpl)) return bzData(); if(S.tpl==='partido'){ const k=S.cards[S.cur]; return k?(k.cph||(k.cph={})):{}; } const R=S.red; R.cphs=R.cphs||{}; const key=txKey(); return R.cphs[key]||(R.cphs[key]={}); }catch(e){ return {}; } }
 function buildCphUI(box){
-  { const dd=cphData(), w=document.createElement('div'), hd=document.createElement('p'); hd.className='hint'; hd.style.cssText='font-weight:700;margin-top:10px'; w.className='webbox'; w.style.cssText='display:flex;flex-direction:column;gap:10px'; hd.textContent='Foto circular de detalle (opcional, solo en esta solapa)'; w.appendChild(hd);
+  { const dd=new Proxy({},{get:(_,k)=>cphData()[k],set:(_,k,v)=>{ cphData()[k]=v; return true; }}), w=document.createElement('div'), hd=document.createElement('p'); hd.className='hint'; hd.style.cssText='font-weight:700;margin-top:10px'; w.className='webbox'; w.id='cphBox'; w.style.cssText='display:flex;flex-direction:column;gap:10px'; hd.textContent='Foto circular de detalle (opcional, solo en esta solapa)'; w.appendChild(hd);
     const fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.id='cphFile';
     fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,1000/Math.max(im.width,im.height)), cv=document.createElement('canvas'); cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height); dd.cimg=cv.toDataURL('image/jpeg',.88); persist(); render(); }; im.src=rd.result; }; rd.readAsDataURL(f); };
     w.appendChild(fi); const rm=document.createElement('button'); rm.type='button'; rm.className='ghost'; rm.id='cphRm'; rm.textContent='Quitar la foto circular'; rm.onclick=()=>{ dd.cimg=''; persist(); render(); }; w.appendChild(rm);
     ctl(w,'Tamaño de la foto circular',dd,'cps',{min:10,max:80,step:1,unit:'%',def:30}); ctl(w,'Posición ← →',dd,'cpx',{min:0,max:100,step:1,unit:'%',def:80}); ctl(w,'Posición ↑ ↓',dd,'cpy',{min:0,max:100,step:1,unit:'%',def:50}); ctl(w,'Zoom de la foto circular',dd,'cpz',{min:100,max:300,step:5,unit:'%',def:100});  box.appendChild(w); }
 }
+function cphRefresh(){ try{ const old=document.getElementById('cphBox'); if(!old) return; const par=old.parentNode, nxt=old.nextSibling; old.remove(); const tmp=document.createElement('div'); buildCphUI(tmp); par.insertBefore(tmp.firstChild,nxt); }catch(e){} }
 function drawCircPh(c,W,H,F){
   const d=cphData(); if(!d||!d.cimg) return; const im=cphImgOf(d); if(!im||!im.width) return; const q=(S.qNow||1);
   const D=W*((d.cps==null?30:d.cps)/100), r=D/2, cx=W*((d.cpx==null?80:d.cpx)/100), cy=H*((d.cpy==null?50:d.cpy)/100), ring=Math.max(6,D*.045), z=(d.cpz==null?100:d.cpz)/100;
@@ -3560,7 +3561,7 @@ function buildWebBox(host){
 }
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/soccer/arg.2/scoreboard';
 function saveCard(){const k=S.cards[S.cur]; if(k){k.photoBlob=S.photoBlob||null;k.photo=S.photo;k.ox=S.ox;k.oy=S.oy;k.zoom=S.zoom;k.photoBlob2=S.photoBlob2||null;k.photo2=S.photo2;k.ox2=S.ox2;k.oy2=S.oy2;k.zoom2=S.zoom2;k.xph=S.xph.map(p=>({...p}))}}
-function loadCard(i){S.cur=Math.max(0,Math.min(i,S.cards.length-1)); const k=S.cards[S.cur]; S.photo=k.photo||null;S.photoBlob=k.photoBlob||null;S.ox=k.ox||0;S.oy=k.oy||0;S.zoom=k.zoom||1;$('#zoom').value=Math.round(S.zoom*100); S.photo2=k.photo2||null;S.photoBlob2=k.photoBlob2||null;S.ox2=k.ox2||0;S.oy2=k.oy2||0;S.zoom2=k.zoom2||1; S.xph=(k.xph||[]).map(p=>({...p})); buildCollageUI()}
+function loadCard(i){S.cur=Math.max(0,Math.min(i,S.cards.length-1)); const k=S.cards[S.cur]; S.photo=k.photo||null;S.photoBlob=k.photoBlob||null;S.ox=k.ox||0;S.oy=k.oy||0;S.zoom=k.zoom||1;$('#zoom').value=Math.round(S.zoom*100); S.photo2=k.photo2||null;S.photoBlob2=k.photoBlob2||null;S.ox2=k.ox2||0;S.oy2=k.oy2||0;S.zoom2=k.zoom2||1; S.xph=(k.xph||[]).map(p=>({...p})); buildCollageUI(); if(!S.exporting) cphRefresh()}
 const shortName=n=>nm(n).replace(/^(Club Atlético|Deportivo)\s+/,'');
 function cardLabel(k,i){const sc=(String(k.hs??'')!==''||String(k.as??'')!=='')?` ${k.hs||0}-${k.as||0} `:' vs '; return `${i+1}. ${shortName(k.home)||'¿?'}${sc}${shortName(k.away)||'¿?'}${k.photo?' · foto':''}`}
 function surname(p){const t=(p.shortName||p.displayName||'').trim(); const m=t.match(/^[A-ZÁÉÍÓÚÑ]\.\s+(.+)$/); return m?m[1]:t.split(/\s+/).slice(-1)[0]}
@@ -3596,11 +3597,11 @@ function buildPartidoUI(box){
   function renderCards(){
     const l=$('#cardList'); l.innerHTML='';
     S.cards.forEach((k,i)=>{const wrap=document.createElement('span'); wrap.style.cssText='position:relative;display:inline-flex;margin:6px 8px 2px 0'; const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=cardLabel(k,i);b.setAttribute('aria-pressed',i===S.cur); b.style.paddingRight='22px';
-      b.onclick=()=>{saveCard();loadCard(i);renderCards();renderCardFields();render()};
+      b.onclick=()=>{saveCard();loadCard(i);renderCards();renderCardFields();cphRefresh();render()};
       const x=document.createElement('button'); x.type='button'; x.textContent='✕'; x.setAttribute('aria-label','Quitar este partido'); x.style.cssText='position:absolute;top:-8px;right:-8px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:#c0392b;font-size:13px;line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)';
       x.onclick=(ev)=>{ ev.stopPropagation(); if(x.dataset.ask!=='1'){ x.dataset.ask='1'; x.textContent='¿Quitar?'; x.style.cssText+=';width:auto;padding:0 8px;border-radius:13px;background:#c0392b;color:#fff;border-color:#c0392b;font-size:12px;z-index:2'; setTimeout(()=>{ if(x.isConnected&&x.dataset.ask==='1') renderCards(); },3000); return; }
         saveCard(); let nc=S.cur; if(S.cards.length>1){ S.cards.splice(i,1); if(i<S.cur) nc=S.cur-1; nc=Math.max(0,Math.min(nc,S.cards.length-1)); } else { S.cards[0]=blankCard(); nc=0; }
-        loadCard(nc); renderCards(); renderCardFields(); render(); };
+        loadCard(nc); renderCards(); renderCardFields(); cphRefresh(); render(); };
       wrap.append(b,x); l.appendChild(wrap)});
   }
   function renderCardFields(){
@@ -3639,7 +3640,7 @@ function buildPartidoUI(box){
     ctl(g,'Escudo visitante: tamaño',k,'csa',{min:60,max:320,step:2,unit:' px',def:150}); ctl(g,'Escudo visitante: mover ←→',k,'cxa',{min:-250,max:250,def:0}); ctl(g,'Escudo visitante: mover ↑↓',k,'cya',{min:-150,max:150,def:0});
   }
   $('#cardAdd').onclick=()=>{saveCard();S.cards.push(blankCard());loadCard(S.cards.length-1);renderCards();renderCardFields();render()};
-  $('#cardDel').onclick=()=>{ if(S.cards.length>1){S.cards.splice(S.cur,1)} else S.cards[0]=blankCard(); loadCard(Math.min(S.cur,S.cards.length-1)); renderCards();renderCardFields();render()};
+  $('#cardDel').onclick=()=>{ if(S.cards.length>1){S.cards.splice(S.cur,1)} else S.cards[0]=blankCard(); loadCard(Math.min(S.cur,S.cards.length-1)); renderCards();renderCardFields();cphRefresh();render()};
   $('#matchGo').onclick=async()=>{
     const msg=$('#matchMsg'), btn=$('#matchGo'); btn.disabled=true; msg.textContent='Buscando partidos…';
     try{

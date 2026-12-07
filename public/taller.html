@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 06/12 · 21:50</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 06/12 · 22:05</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -2154,15 +2154,15 @@ function buildCphUI(box){
     const fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.id='cphFile';
     fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,1000/Math.max(im.width,im.height)), cv=document.createElement('canvas'); cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height); dd.cimg=cv.toDataURL('image/jpeg',.88); persist(); render(); }; im.src=rd.result; }; rd.readAsDataURL(f); };
     w.appendChild(fi); const rm=document.createElement('button'); rm.type='button'; rm.className='ghost'; rm.id='cphRm'; rm.textContent='Quitar la foto circular'; rm.onclick=()=>{ dd.cimg=''; persist(); render(); }; w.appendChild(rm);
-    ctl(w,'Tamaño de la foto circular',dd,'cps',{min:10,max:80,step:1,unit:'%',def:30}); ctl(w,'Posición ← →',dd,'cpx',{min:0,max:100,step:1,unit:'%',def:80}); ctl(w,'Posición ↑ ↓',dd,'cpy',{min:0,max:100,step:1,unit:'%',def:50}); ctl(w,'Zoom de la foto circular',dd,'cpz',{min:100,max:300,step:5,unit:'%',def:100});  box.appendChild(w); }
+    ctl(w,'Tamaño de la foto circular',dd,'cps',{min:10,max:80,step:1,unit:'%',def:30}); ctl(w,'Posición ← →',dd,'cpx',{min:0,max:100,step:1,unit:'%',def:80}); ctl(w,'Posición ↑ ↓',dd,'cpy',{min:0,max:100,step:1,unit:'%',def:50}); ctl(w,'Zoom de la foto circular',dd,'cpz',{min:100,max:300,step:5,unit:'%',def:100}); ctl(w,'Mover la foto dentro del círculo ← →',dd,'cpox',{min:-100,max:100,step:2,unit:'',def:0}); ctl(w,'Mover la foto dentro del círculo ↑ ↓',dd,'cpoy',{min:-100,max:100,step:2,unit:'',def:0});  box.appendChild(w); }
 }
 function cphRefresh(){ try{ const old=document.getElementById('cphBox'); if(!old) return; const par=old.parentNode, nxt=old.nextSibling; old.remove(); const tmp=document.createElement('div'); buildCphUI(tmp); par.insertBefore(tmp.firstChild,nxt); }catch(e){} }
 function drawCircPh(c,W,H,F){
   const d=cphData(); if(!d||!d.cimg) return; const im=cphImgOf(d); if(!im||!im.width) return; const q=(S.qNow||1);
   const D=W*((d.cps==null?30:d.cps)/100), r=D/2, cx=W*((d.cpx==null?80:d.cpx)/100), cy=H*((d.cpy==null?50:d.cpy)/100), ring=Math.max(6,D*.045), z=(d.cpz==null?100:d.cpz)/100;
   c.save(); c.shadowColor='rgba(0,0,0,.4)'; c.shadowBlur=22*q; c.shadowOffsetY=7*q; c.fillStyle='#ffffff'; c.beginPath(); c.arc(cx,cy,r,0,7); c.fill(); c.restore();
-  c.save(); c.beginPath(); c.arc(cx,cy,r-ring,0,7); c.clip(); drawCover(c,im,cx-r+ring,cy-r+ring,D-2*ring,D-2*ring,z,0,0); c.restore();
-  hitBox('f-cph','Foto circular',cx-r,cy-r,D,D,false,{ctrls:[{label:'Tamaño de la foto circular',o:d,k:'cps',min:10,max:80,step:1,unit:'%',def:30},{label:'Posición ← →',o:d,k:'cpx',min:0,max:100,step:1,unit:'%',def:80},{label:'Posición ↑ ↓',o:d,k:'cpy',min:0,max:100,step:1,unit:'%',def:50},{label:'Zoom de la foto',o:d,k:'cpz',min:100,max:300,step:5,unit:'%',def:100}]});
+  c.save(); c.beginPath(); c.arc(cx,cy,r-ring,0,7); c.clip(); drawCover(c,im,cx-r+ring,cy-r+ring,D-2*ring,D-2*ring,z,((d.cpox||0)/100)*D,((d.cpoy||0)/100)*D); c.restore();
+  hitBox('f-cph','Foto circular',cx-r,cy-r,D,D,false,{ctrls:[{label:'Tamaño de la foto circular',o:d,k:'cps',min:10,max:80,step:1,unit:'%',def:30},{label:'Posición ← →',o:d,k:'cpx',min:0,max:100,step:1,unit:'%',def:80},{label:'Posición ↑ ↓',o:d,k:'cpy',min:0,max:100,step:1,unit:'%',def:50},{label:'Zoom de la foto',o:d,k:'cpz',min:100,max:300,step:5,unit:'%',def:100},{label:'Mover la foto ← →',o:d,k:'cpox',min:-100,max:100,step:2,unit:'',def:0},{label:'Mover la foto ↑ ↓',o:d,k:'cpoy',min:-100,max:100,step:2,unit:'',def:0}]});
 }
 function soImgOf(d){ if(!d.img) return null; if(!d._im||d._src!==d.img){ const im=new Image(); im.onload=()=>{ try{ render(); }catch(e){} }; im.src=d.img; d._im=im; d._src=d.img; } return d._im; }
 function drawColores(c,W,H,F){

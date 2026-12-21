@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 21/12 · 17:50</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 21/12 · 18:05</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -312,8 +312,8 @@ const FN = '"Barlow Condensed","Arial Narrow",sans-serif';
 
 /* formato dentro de cualquier texto: *negrita* y _subrayado_ (la marca puede quedar cortada entre renglones) */
 const MDB='\uE000', MDBC='\uE001', MDU='\uE002', MDUC='\uE003', MDH='\uE004', MDHC='\uE005', MDRX=/[\uE000-\uE005]/, MDBD='(^|[\\s(\u00A1\u00BF"\'\u201C\u2018\u2014\uE000\uE002\uE004-])', MDAF='(?=$|[\\s.,;:!?)"\'\u201D\u2019\u2014\uE001\uE003\uE005-])';
-const MDR_B=new RegExp(MDBD+'\\*(?=\\S)([^*\\n]*?\\S)\\*'+MDAF,'g'), MDR_U=new RegExp(MDBD+'_(?=\\S)([^_\\n]*?\\S)_'+MDAF,'g'), MDR_H=new RegExp(MDBD+'=(?=\\S)([^=\\n]*?\\S)='+MDAF,'g');
-function mdConv(t){ if(typeof t!=='string'||(t.indexOf('*')<0&&t.indexOf('_')<0&&t.indexOf('=')<0)) return t; return t.replace(MDR_B,(m,a,b)=>a+MDB+b+MDBC).replace(MDR_U,(m,a,b)=>a+MDU+b+MDUC).replace(MDR_H,(m,a,b)=>a+MDH+b+MDHC); }
+const MDR_B=new RegExp(MDBD+'\\*(?=\\S)([^*]*?\\S)\\*'+MDAF,'g'), MDR_U=new RegExp(MDBD+'_(?=\\S)([^_]*?\\S)_'+MDAF,'g'), MDR_H=new RegExp(MDBD+'=(?=\\S)([^=]*?\\S)='+MDAF,'g');
+function mdConv(t){ if(typeof t==='string') t=t.replace(/[\u2217\uFF0A\u204E\u2731\u066D]/g,'*'); if(typeof t!=='string'||(t.indexOf('*')<0&&t.indexOf('_')<0&&t.indexOf('=')<0)) return t; return t.replace(MDR_B,(m,a,b)=>a+MDB+b+MDBC).replace(MDR_U,(m,a,b)=>a+MDU+b+MDUC).replace(MDR_H,(m,a,b)=>a+MDH+b+MDHC); }
 function mdStrip(t){ return String(t).replace(/[\uE000-\uE005]/g,''); }
 function mdBal(lines){ let b=0,u=0,h=0; return lines.map(l=>{ let pre=(b?MDB:'')+(u?MDU:'')+(h?MDH:''), out=pre+l; for(const ch of l){ if(ch===MDB) b=1; else if(ch===MDBC) b=0; else if(ch===MDU) u=1; else if(ch===MDUC) u=0; else if(ch===MDH) h=1; else if(ch===MDHC) h=0; } return out+(b?MDBC:'')+(u?MDUC:'')+(h?MDHC:''); }); }
 function mdSegs(t){ const o=[]; let b=0,u=0,h=0,cur=''; for(const ch of t){ if(ch>='\uE000'&&ch<='\uE005'){ if(cur) o.push({t:cur,b,u,h}); cur=''; if(ch===MDB) b=1; else if(ch===MDBC) b=0; else if(ch===MDU) u=1; else if(ch===MDUC) u=0; else if(ch===MDH) h=1; else h=0; } else cur+=ch; } if(cur) o.push({t:cur,b,u,h}); return o; }
@@ -682,8 +682,8 @@ function dominant2(key){
 const dominant = key => dominant2(key).dark;
 function wrapLines(c,text,maxW){
   const out=[];
-  String(text).replace(/\u2028/g,'\n').split('\n').forEach(par=>{
-    par=mdConv(par); const words=par.split(/\s+/).filter(Boolean); let cur='';
+  mdConv(String(text).replace(/\u2028/g,'\n')).split('\n').forEach(par=>{
+    const words=par.split(/\s+/).filter(Boolean); let cur='';
     for(const w of words){const t=cur?cur+' '+w:w; if(!cur||c.measureText(t).width<=maxW) cur=t; else {out.push(cur);cur=w}}
     if(cur) out.push(cur);
   });

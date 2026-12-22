@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 22/12 · 14:10</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 22/12 · 16:10</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -410,6 +410,7 @@ const TEMPLATES = {
   equipos:{label:'Equipos 2027',main:null,fields:[]},
   dts:{label:'DTs 2026',main:null,fields:[]},
   zonas:{label:'Sorteo de zonas',main:null,fields:[]},
+  copa:{label:'Copa Argentina',main:null,fields:[]},
   arbitros:{label:'Árbitros',main:null,fields:[]},
   once:{label:'Once ideal',main:null,fields:[]},
   ascenso:{label:'Ascenso',main:null,fields:[]},
@@ -512,7 +513,7 @@ function defEq(){return {
   down:'Estudiantes de Río Cuarto\nAldosivi', up:'Excursionistas\nSan Martín de Formosa\nCipolletti\nArsenal',
   slots:[],
   lg:true};}
-function defRed(){return {v:3,dts:defDts(),dtsP:0,zn:defZn(),znTitle:'PRIMERA NACIONAL 2027',znSub:'SORTEO DE ZONAS',eqTitle:'PRIMERA NACIONAL',eqSub:'Así viene la temporada 2027',eq:defEq(),mode:'p1',title:'REDUCIDO',sub:'Primera instancia',f1loser:'',rsTitle:'RESULTADOS',rsSub:'Fecha 28 · Primera Nacional',rsOnly:false,
+function defRed(){return {v:3,dts:defDts(),dtsP:0,cpa:defCpa(),zn:defZn(),znTitle:'PRIMERA NACIONAL 2027',znSub:'SORTEO DE ZONAS',eqTitle:'PRIMERA NACIONAL',eqSub:'Así viene la temporada 2027',eq:defEq(),mode:'p1',title:'REDUCIDO',sub:'Primera instancia',f1loser:'',rsTitle:'RESULTADOS',rsSub:'Fecha 28 · Primera Nacional',rsOnly:false,
   f1show:true, f1title:'FINAL POR EL PRIMER ASCENSO', f1:[{ra:'',rb:'',a:'Godoy Cruz',b:'Tristán Suárez',as:'',bs:'',pa:'',pb:'',d:'Dom 15/11',h:'17:00'}],
   p1:REAL_P1.map(([a,b],ix)=>({...mkM('','','p1'),a,b,d:P1_WHEN[ix][0],h:P1_WHEN[ix][1]})), qf:[[1,8],[2,7],[3,6],[4,5]].map(([a,b],ix)=>({...mkM(a+'º',b+'º','qf'),a:REAL_QF[ix][0],b:REAL_QF[ix][1],...(ix===0?{d:'Ida Dom 22/11 21:00 · Vuelta 28/11'}:{}),di:QF_IDA[ix][0],hi:QF_IDA[ix][1],dv:'Sáb 28/11',hv:''})), sf:[[1,4],[2,3]].map(([a,b])=>mkM(a+'º',b+'º','sf')), fin:[mkM('1º','2º','fin')],
   subs:{p1:'Primera instancia',qf:'Cuartos de final · IDA',qfv:'Cuartos de final · VUELTA',sf:'Tercera instancia · Semifinales',fin:'Final',all:'Cuadro completo'}};}
@@ -2524,6 +2525,51 @@ function buildZnUI(box){
   ctl(w,'Tamaño de los escudos',S.sz,'znCr',{min:60,max:120,step:5,unit:'%',def:100});
   const hp=document.createElement('p'); hp.className='hint'; hp.textContent='Tocá un título o los escudos en la placa para ajustarlos. "Descargar PNG" baja la placa tal como está en ese momento.'; w.appendChild(hp);
 }
+/* ================= Copa Argentina 2027: cruces con clubes del Nacional ================= */
+function cpaDefTxt(){ return ['Instituto vs Deportivo Morón*','Vélez vs San Martín de Formosa*','Defensa y Justicia vs Colón*','Deportivo Riestra vs Gimnasia de Jujuy*','Racing Club vs Cipolletti*','Gimnasia de Mendoza vs Midland*','Sarmiento vs Deportivo Maipú*','Gimnasia La Plata vs Excursionistas*','Unión vs Temperley*','Atlético Tucumán vs Ciudad de Bolívar*','Godoy Cruz vs Colegiales*','Estudiantes de La Plata vs Arsenal*','Aldosivi* vs Almirante Brown*','Independiente Rivadavia vs Tristán Suárez*','Barracas Central vs Atlanta*','Deportivo Madryn vs Gimnasia y Tiro*','Estudiantes de Río Cuarto* vs Ferro*'].join('\n'); }
+function defCpa(){ return {title:'COPA ARGENTINA 2027',sub:'32AVOS DE FINAL · LOS CRUCES DEL NACIONAL',txt:cpaDefTxt(),up:{}}; }
+function cpaParse(txt){ const rows=[]; String(txt||'').split('\n').forEach(l=>{ l=l.trim(); if(!l) return; const p=l.split(/\s+(?:vs\.?|v\/s|contra)\s+/i); if(p.length<2) return; const side=s=>{ s=s.trim(); const pn=/\*\s*$/.test(s); return {n:s.replace(/\*+\s*$/,'').trim(),pn}; }; rows.push([side(p[0]),side(p[1])]); }); return rows; }
+function cpaCrest(side){ const up=(S.red.cpa&&S.red.cpa.up)||{}, u=up[norm(side.n)]; if(u) return znImg({img:u});
+  let k=null; if(side.pn){ const r=znResolve(side.n); if(r.item&&r.item.k) k=r.item.k; } if(!k) k=findKey(side.n); return k?(crestImg.get(k)||null):null; }
+function cpaInit(side){ return String(side.n||'?').split(/\s+/).filter(w=>w.length>2||/^[A-ZÁÉÍÓÚ]/.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?'; }
+function drawCopa(c,W,H,F){
+  const R=S.red, A=R.cpa, cs0=(S.sz.cpCr==null?100:S.sz.cpCr)/100, FI='Inter,Arial,sans-serif', M=56, rows=cpaParse(A.txt);
+  c.textBaseline='alphabetic'; const ls=(cc,v)=>{ if('letterSpacing' in cc) cc.letterSpacing=v+'px'; };
+  let y=286; const T=String(A.title||'').toUpperCase();
+  if(T.trim()) E(c,'cpTitle',cc=>{ const ft=fit(cc,T,FN,700,W-M*2,1,124,54,'cpTit'), s=ft.size, l=ft.lines[0]||''; cc.save(); cc.font=`700 ${s}px ${FN}`; cc.textAlign='left'; ls(cc,-s*.012); const m=l.match(/^(.*?)(\s*\b(?:19|20)\d\d)$/), a=m?m[1]:l, b=m?m[2]:'', wa=cc.measureText(a).width, wb=b?cc.measureText(b).width:0, x=(W-wa-wb)/2; cc.fillStyle=ZN_INK; cc.fillText(a,x,y); if(b){ cc.fillStyle=DTS_CY; cc.fillText(b,x+wa,y); } ls(cc,0); hitLines(cc,'f-cpTitle','Título',[l],W/2,y,s,s,'center',false,{ctrls:[SZ('cpTit')]}); cc.restore(); });
+  y+=52; const sub=String(A.sub||'').toUpperCase();
+  if(sub.trim()) E(c,'cpSub',cc=>{ const ft=fit(cc,sub,FI,500,W-300,1,26,14,'cpSb'), s=ft.size, l=ft.lines[0]||''; cc.save(); cc.font=`500 ${s}px ${FI}`; cc.textAlign='center'; ls(cc,s*.26); const tw=cc.measureText(l).width-s*.26; cc.fillStyle='rgba(244,241,234,.84)'; cc.fillText(l,W/2+s*.13,y); ls(cc,0); cc.strokeStyle='rgba(244,241,234,.35)'; cc.lineWidth=1; [-1,1].forEach(d=>{ cc.beginPath(); cc.moveTo(W/2+d*(tw/2+24),y-s*.36+.5); cc.lineTo(W/2+d*(tw/2+24+70),y-s*.36+.5); cc.stroke(); }); hitLines(cc,'f-cpSub','Subtítulo',[l],W/2,y,s,s,'center',false,{ctrls:[SZ('cpSb')]}); cc.restore(); });
+  const gridTop=y+44, bottom=H-84, gap=10, cols=2, colW=(W-M*2-18)/2, per=Math.ceil((rows.length+1)/2), ch=(bottom-gridTop-gap*(per-1))/per, cr=Math.min(ch-16,60)*cs0;
+  const rrp=(cc,x,y2,w,h,r)=>{ cc.beginPath(); cc.moveTo(x+r,y2); cc.arcTo(x+w,y2,x+w,y2+h,r); cc.arcTo(x+w,y2+h,x,y2+h,r); cc.arcTo(x,y2+h,x,y2,r); cc.arcTo(x,y2,x+w,y2,r); cc.closePath(); };
+  const crest=(cc,side,cx,cy)=>{ const im=cpaCrest(side); if(im) drawBox(cc,im,cx-cr/2,cy-cr/2,cr,cr); else { cc.fillStyle='rgba(244,241,234,.10)'; cc.beginPath(); cc.arc(cx,cy,cr*.46,0,7); cc.fill(); cc.fillStyle='rgba(244,241,234,.55)'; cc.font=`700 ${cr*.36}px ${FN}`; cc.textAlign='center'; cc.fillText(cpaInit(side),cx,cy+cr*.13); } };
+  E(c,'cpGrid',cc=>{ cc.save();
+    rows.forEach((r,i)=>{ const col=i<per?0:1, ri=i<per?i:i-per, x0=M+col*(colW+18), by=gridTop+ri*(ch+gap), cy=by+ch/2, half=colW/2, nameW=half-cr-34;
+      cc.fillStyle=S.photo?'rgba(17,20,24,.74)':ZN_CELL; rrp(cc,x0,by,colW,ch,8); cc.fill();
+      [0,1].forEach(sd=>{ const side=r[sd], left=sd===0, cx=left?x0+14+cr/2:x0+colW-14-cr/2; crest(cc,side,cx,cy);
+        const nm=String(side.n).toUpperCase(), ft=fit(cc,nm,FN,700,nameW,2,28,15,'cpN'+i+sd), s=ft.size, ln=ft.lines, lh=s*1.02, tx=left?cx+cr/2+12:cx-cr/2-12, ty0=cy-(ln.length-1)*lh/2+s*.34;
+        cc.font=`700 ${s}px ${FN}`; cc.textAlign=left?'left':'right'; ls(cc,.3); cc.fillStyle=side.pn?ZN_INK:'rgba(244,241,234,.62)'; ln.forEach((t,k)=>cc.fillText(t,tx,ty0+k*lh)); ls(cc,0);
+        if(side.pn){ cc.fillStyle=DTS_CY; cc.fillRect(left?x0:x0+colW-3,by+10,3,ch-20); } });
+      cc.font=`600 15px ${FN}`; cc.textAlign='center'; ls(cc,1.5); cc.fillStyle='rgba(244,241,234,.28)'; cc.fillText('VS',x0+half,cy+5); ls(cc,0); });
+    hitBox('','Escudos',M,gridTop,W-M*2,bottom-gridTop,false,{ctrls:[{label:'Tamaño de los escudos',o:S.sz,k:'cpCr',min:60,max:110,step:5,unit:'%',def:100}]});
+    cc.restore(); });
+  E(c,'cpLeg',cc=>{ cc.save(); cc.fillStyle=DTS_CY; cc.fillRect(M,H-56,3,22); cc.fillStyle='rgba(244,241,234,.7)'; cc.font=`500 20px ${FI}`; cc.textAlign='left'; cc.fillText('Club de la Primera Nacional 2027',M+14,H-39); cc.textAlign='right'; cc.fillStyle='rgba(244,241,234,.4)'; cc.fillText('Sorteo del 22/12/2026',W-M,H-39); cc.restore(); });
+}
+const cpUI={miss:[]};
+function buildCpUI(box){
+  const R=S.red, A=R.cpa, w=document.createElement('div'); w.style.cssText='display:flex;flex-direction:column;gap:14px'; box.appendChild(w);
+  const inp=(id,l,k)=>{ const lab=document.createElement('label'); lab.textContent=l; const e=document.createElement('input'); e.type='text'; e.id=id; e.value=A[k]||''; e.autocomplete='off'; e.addEventListener('input',()=>{ A[k]=e.value; render(); }); lab.appendChild(e); w.appendChild(lab); };
+  inp('f-cpTitle','Título','title'); inp('f-cpSub','Subtítulo','sub');
+  const lab=document.createElement('label'); lab.textContent='Cruces (uno por línea: "Club A vs Club B")'; const ta=document.createElement('textarea'); ta.id='cp-lines'; ta.rows=12; ta.spellcheck=false; ta.autocapitalize='off'; ta.style.cssText='width:100%;box-sizing:border-box;font-size:14px'; ta.value=A.txt||''; lab.appendChild(ta); w.appendChild(lab);
+  const hint=document.createElement('p'); hint.className='hint'; hint.textContent='Un * al final del nombre marca un club de la Primera Nacional 2027 (se resalta con la barra celeste). Los escudos se buscan solos.'; w.appendChild(hint);
+  const miss=document.createElement('div'); w.appendChild(miss);
+  const rst=document.createElement('button'); rst.type='button'; rst.className='ghost'; rst.textContent='Restaurar los 17 cruces'; rst.onclick=()=>{ A.txt=cpaDefTxt(); ta.value=A.txt; persist(); render(); paintMiss(); }; w.appendChild(rst);
+  function paintMiss(){ miss.innerHTML=''; const seen=new Set(), list=[]; cpaParse(A.txt).forEach(r=>r.forEach(s=>{ const k=norm(s.n); if(!seen.has(k)&&!cpaCrest(s)){ seen.add(k); list.push(s); } }));
+    list.forEach(s=>{ const d=document.createElement('div'); d.style.cssText='border:1px dashed #b45309;border-radius:10px;padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px'; const t=document.createElement('div'); t.style.fontSize='13px'; t.textContent=`⚠ "${s.n}" no tiene escudo cargado.`; d.appendChild(t); const lb=document.createElement('label'); lb.style.cssText='display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;width:max-content'; lb.textContent='Subir escudo (PNG)'; const fi=document.createElement('input'); fi.type='file'; fi.accept='image/png,image/*'; fi.style.display='none'; fi.onchange=async()=>{ const f=fi.files&&fi.files[0]; if(!f) return; try{ A.up[norm(s.n)]=await shrink(f,300); persist(); render(); setTimeout(paintMiss,300); }catch(e){} }; lb.appendChild(fi); d.appendChild(lb); miss.appendChild(d); }); }
+  let tm=null; ta.addEventListener('input',()=>{ A.txt=ta.value; render(); clearTimeout(tm); tm=setTimeout(()=>{ persist(); paintMiss(); },500); });
+  paintMiss(); setTimeout(paintMiss,1200);
+  ctl(w,'Tamaño de los escudos',S.sz,'cpCr',{min:60,max:110,step:5,unit:'%',def:100});
+  const hp=document.createElement('p'); hp.className='hint'; hp.textContent='Fondo: podés subir una foto desde el panel de foto de fondo, igual que en las otras placas.'; w.appendChild(hp);
+}
 function drawProductos(c,W,H,F){
   if(S.format==='portada') return;
   const f=S.f, q=(S.qNow||1), story=S.format==='story', M=64, MW=W-2*M, gs=k=>String(f[k]==null?'':f[k]).trim(), AR='"Archivo","Arial Black",sans-serif', IT='italic 800', YEL='#ffd21f', sz=k=>(S.sz[k]==null?100:S.sz[k])/100;
@@ -3372,7 +3418,7 @@ async function stApply(st){
   S.tpl=TEMPLATES[st.tpl]?st.tpl:'partido'; let legacyMode=null; if(S.tpl!=='reducido'&&isRed(S.tpl)){ legacyMode=PHMAP[S.tpl]; S.tpl='reducido'; }
   if(st.tint) S.tint=st.tint; S.autoTint=st.autoTint!==false; S.logoTint=!!st.logoTint; if(S.logoTint) S.autoTint=false;
   Object.assign(S.f,st.f||{}); Object.assign(S.tags,st.tags||{});
-  S.ox=st.ox||0; S.oy=st.oy||0; S.zoom=st.zoom||1; S.photoBlob=st.photoBlob||null; S.photo=await toBitmap(S.photoBlob); if(st.red){ const _ob=(S.red&&S.red.biz)||{}; Object.assign(S.red,st.red); try{ const nb=S.red.biz||{}; Object.keys(nb).forEach(k=>{ const o=_ob[k]; if(o&&nb[k]){ if(!nb[k].img&&o.img) nb[k].img=o.img; if(!nb[k].cimg&&o.cimg) nb[k].cimg=o.cimg; } }); }catch(e){} ['p1','qf','sf','fin'].forEach(ph=>(S.red[ph]||[]).forEach(m=>{if(m.d===undefined) m.d=PHDATE[ph]; if(m.h===undefined) m.h=''})); if(!S.red.subs) S.red.subs=defRed().subs; if(!S.red.v){S.red.v=2; S.red.p1=defRed().p1;} if(S.red.v<3){S.red.v=3; S.red.eq=defEq();} if(!S.red.dts){S.red.dts=defDts();} if(S.red.dts.tT==null){ S.red.dts.tT='TODA LA TEMPORADA'; S.red.dts.tS='Los 8 técnicos que terminaron con el mismo club'; } if(S.red.dtsP==null) S.red.dtsP=0; if(!S.red.zn) S.red.zn=defZn(); if(S.red.znTitle==null) S.red.znTitle='PRIMERA NACIONAL 2027'; if(S.red.znSub==null) S.red.znSub='SORTEO DE ZONAS';} S.photoBlob2=st.photoBlob2||null; S.photo2=await toBitmap(S.photoBlob2); S.ox2=st.ox2||0; S.oy2=st.oy2||0; S.zoom2=st.zoom2||1;
+  S.ox=st.ox||0; S.oy=st.oy||0; S.zoom=st.zoom||1; S.photoBlob=st.photoBlob||null; S.photo=await toBitmap(S.photoBlob); if(st.red){ const _ob=(S.red&&S.red.biz)||{}; Object.assign(S.red,st.red); try{ const nb=S.red.biz||{}; Object.keys(nb).forEach(k=>{ const o=_ob[k]; if(o&&nb[k]){ if(!nb[k].img&&o.img) nb[k].img=o.img; if(!nb[k].cimg&&o.cimg) nb[k].cimg=o.cimg; } }); }catch(e){} ['p1','qf','sf','fin'].forEach(ph=>(S.red[ph]||[]).forEach(m=>{if(m.d===undefined) m.d=PHDATE[ph]; if(m.h===undefined) m.h=''})); if(!S.red.subs) S.red.subs=defRed().subs; if(!S.red.v){S.red.v=2; S.red.p1=defRed().p1;} if(S.red.v<3){S.red.v=3; S.red.eq=defEq();} if(!S.red.dts){S.red.dts=defDts();} if(S.red.dts.tT==null){ S.red.dts.tT='TODA LA TEMPORADA'; S.red.dts.tS='Los 8 técnicos que terminaron con el mismo club'; } if(S.red.dtsP==null) S.red.dtsP=0; if(!S.red.zn) S.red.zn=defZn(); if(!S.red.cpa) S.red.cpa=defCpa(); if(S.red.znTitle==null) S.red.znTitle='PRIMERA NACIONAL 2027'; if(S.red.znSub==null) S.red.znSub='SORTEO DE ZONAS';} S.photoBlob2=st.photoBlob2||null; S.photo2=await toBitmap(S.photoBlob2); S.ox2=st.ox2||0; S.oy2=st.oy2||0; S.zoom2=st.zoom2||1;
   if(legacyMode) S.red.mode=legacyMode;
   if(!S.red.qfr){S.red.qfr=1; (S.red.qf||[]).forEach((m,ix)=>{ if(REAL_QF[ix]&&!String(m.a||'').trim()&&!String(m.b||'').trim()){ m.a=REAL_QF[ix][0]; m.b=REAL_QF[ix][1]; } });}
   if(!S.red.qfl){ S.red.qfl=1; (S.red.qf||[]).forEach((m,ix)=>{ if(m.di===undefined&&QF_IDA[ix]&&(REAL_QF[ix]&&m.a===REAL_QF[ix][0])){ m.di=QF_IDA[ix][0]; m.hi=QF_IDA[ix][1]; m.dv='Sáb 28/11'; m.hv=''; } }); S.red.subs=S.red.subs||{}; if(S.red.subs.qf==null||S.red.subs.qf==='Segunda instancia · Cuartos de final') S.red.subs.qf='Cuartos de final · IDA'; if(S.red.subs.qfv==null) S.red.subs.qfv='Cuartos de final · VUELTA'; }
@@ -3600,10 +3646,10 @@ function draw(){
   S.logoBot=0; S.bzFlat=(typeof bzFlatOn==='function')?bzFlatOn():null;
   if(S.tr) S.bzFlat=null; else drawPhoto(c,W,H,tint);
   if(S.bzFlat){ if(!S.photo){ if(scMode()) drawScene(c,W,H); else { c.fillStyle=S.bzFlat.bg; c.fillRect(0,0,W,H); S.bzFlat.deco(c,W,H,S.bzFlat); } } drawHeader(c,W,F.top,currentAccount()); } else
-  if(S.tpl==='partido'){ if(S.tr!==2) drawDark(c,W,H,S.ly.ov/100); } else if(S.tpl==='dts'){ if(S.tr!==2) drawDtsBg(c,W,H); drawHeader(c,W,F.top,currentAccount()); } else if(S.tpl==='zonas'){ if(S.tr!==2) drawZnBg(c,W,H); drawHeader(c,W,F.top,currentAccount()); } else {if(S.tpl==='subt'){ if(S.tr!==2) subtDim(c,W,H); } else if(S.tr!==2&&S.tpl!=='flyer') drawOverlay(c,W,H,tint,S.tpl==='tabla'||isRed(S.tpl)||S.tpl==='resumen'||S.tpl==='equipos'||S.tpl==='arbitros'||S.tpl==='precios'||S.tpl==='agenda'); if(S.format!=='portada') drawHeader(c,W,F.top,currentAccount());}
+  if(S.tpl==='partido'){ if(S.tr!==2) drawDark(c,W,H,S.ly.ov/100); } else if(S.tpl==='dts'){ if(S.tr!==2) drawDtsBg(c,W,H); drawHeader(c,W,F.top,currentAccount()); } else if(S.tpl==='zonas'||S.tpl==='copa'){ if(S.tr!==2) drawZnBg(c,W,H); drawHeader(c,W,F.top,currentAccount()); } else {if(S.tpl==='subt'){ if(S.tr!==2) subtDim(c,W,H); } else if(S.tr!==2&&S.tpl!=='flyer') drawOverlay(c,W,H,tint,S.tpl==='tabla'||isRed(S.tpl)||S.tpl==='resumen'||S.tpl==='equipos'||S.tpl==='arbitros'||S.tpl==='precios'||S.tpl==='agenda'); if(S.format!=='portada') drawHeader(c,W,F.top,currentAccount());}
   try{ txGet().filter(b=>b.k&&!b.f).forEach(b=>drawShape(c,W,H,b)); }catch(e){}
   const _mo=moAny(); if(_mo) moSnapshot();
-  const _tf0=({noticia:drawNoticia,resultado:drawResultado,consigna:drawConsigna,vs:drawVs,cruce:drawCruce,cita:drawCita,entradas:drawEntradas,entranking:drawEnRanking,tabla:drawTabla,partido:drawPartido,reducido:drawReducido,red_qf:drawReducido,red_sf:drawReducido,red_fin:drawReducido,red_all:drawReducido,resumen:drawResumen,equipos:drawEquipos,arbitros:drawArbitros,precios:drawLista,promos:drawPromos,combos:drawCombos,subt:drawSubt,agenda:drawLista,aviso:drawAviso,evento:drawEvento,hospedaje:drawHospedaje,flyer:drawFlyer,clases:drawClases,pension:drawPupilaje,pension2:drawPensionB,sorteo:(c,W,H,F)=>currentAccount().id==='fb'?drawSorteoFb(c,W,H,F):drawSorteo(c,W,H,F),antes:drawAntes,despues:drawAntes,colores:drawColores,cover:drawPortada,once:drawOnce,ascenso:drawAscenso,productos:drawProductos,dts:drawDts,zonas:drawZonas})[S.tpl]; const _tfn0=(BIZ_T.includes(S.tpl)&&scMode()&&S.scProds.length)?((c2,W2,H2,F2)=>{ drawSceneProducts(c2,W2,H2,F2); _tf0(c2,W2,H2,F2); }):_tf0; const _tfn=(c2,W2,H2,F2)=>{ _tfn0(c2,W2,H2,F2); drawCircPh(c2,W2,H2,F2); }; S.segBase=S.segN; _tfn(c,W,H,F);
+  const _tf0=({noticia:drawNoticia,resultado:drawResultado,consigna:drawConsigna,vs:drawVs,cruce:drawCruce,cita:drawCita,entradas:drawEntradas,entranking:drawEnRanking,tabla:drawTabla,partido:drawPartido,reducido:drawReducido,red_qf:drawReducido,red_sf:drawReducido,red_fin:drawReducido,red_all:drawReducido,resumen:drawResumen,equipos:drawEquipos,arbitros:drawArbitros,precios:drawLista,promos:drawPromos,combos:drawCombos,subt:drawSubt,agenda:drawLista,aviso:drawAviso,evento:drawEvento,hospedaje:drawHospedaje,flyer:drawFlyer,clases:drawClases,pension:drawPupilaje,pension2:drawPensionB,sorteo:(c,W,H,F)=>currentAccount().id==='fb'?drawSorteoFb(c,W,H,F):drawSorteo(c,W,H,F),antes:drawAntes,despues:drawAntes,colores:drawColores,cover:drawPortada,once:drawOnce,ascenso:drawAscenso,productos:drawProductos,dts:drawDts,zonas:drawZonas,copa:drawCopa})[S.tpl]; const _tfn0=(BIZ_T.includes(S.tpl)&&scMode()&&S.scProds.length)?((c2,W2,H2,F2)=>{ drawSceneProducts(c2,W2,H2,F2); _tf0(c2,W2,H2,F2); }):_tf0; const _tfn=(c2,W2,H2,F2)=>{ _tfn0(c2,W2,H2,F2); drawCircPh(c2,W2,H2,F2); }; S.segBase=S.segN; _tfn(c,W,H,F);
   if(_mo) moApply(c,_tfn,W,H,F);
   drawTexts(c,W,H);
   if(!S.exporting){ try{ tAutoHits(); }catch(e){} }
@@ -3645,7 +3691,7 @@ function mobInit(){
 }
 function buildFormats(){
   const box=$('#formats'); box.innerHTML='';
-  Object.entries(FORMATS).filter(([k])=>(S.tpl==='dts'||S.tpl==='zonas')?k==='retrato':(k!=='portada'||S.tpl==='equipos')).forEach(([k,v])=>{const b=document.createElement('button');b.type='button';b.textContent=v.label;
+  Object.entries(FORMATS).filter(([k])=>(S.tpl==='dts'||S.tpl==='zonas'||S.tpl==='copa')?k==='retrato':(k!=='portada'||S.tpl==='equipos')).forEach(([k,v])=>{const b=document.createElement('button');b.type='button';b.textContent=v.label;
     b.setAttribute('aria-pressed',k===S.format);b.onclick=()=>{S.format=k;S.ox=S.oy=0;buildFormats();buildQual();render()};box.appendChild(b)});
 }
 function buildTpls(){
@@ -3656,7 +3702,7 @@ function buildTpls(){
     keys.forEach(k=>{ if(PG.includes(k)){ if(done) return; done=true; const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent='🎨 Pintura'; b.dataset.k='antes'; b.dataset.n=0; b.setAttribute('aria-pressed',inG); b.onclick=()=>chipGo(inG?S.tpl:'antes',0); box.appendChild(b); return; } mkChip(k,TEMPLATES[k].label,0); bzDups(k).forEach(n=>mkChip(k,TEMPLATES[k].label+' '+n,n)); });
     if(inG){ const h=document.createElement('div'); h.className='tplg'; h.textContent='Pintura: elegí cuál'; box.appendChild(h); PG.forEach(k=>mkChip(k,SL[k],0)); }
     return; }
-  const TG=[['Posteos',['noticia','consigna','cita','vs']],['Partidos',['cruce','partido','resumen','tabla','arbitros']],['Reducido y ascenso',['reducido','ascenso','equipos']],['Datos',['entradas','entranking','once','dts','zonas']],['Portadas y stories',['cover','subt']],['Ofertas y precios',['combos','precios','flyer','productos']],['Avisos y eventos',['aviso','agenda','evento','clases','hospedaje']]];
+  const TG=[['Posteos',['noticia','consigna','cita','vs']],['Partidos',['cruce','partido','resumen','tabla','arbitros']],['Reducido y ascenso',['reducido','ascenso','equipos']],['Datos',['entradas','entranking','once','dts','zonas','copa']],['Portadas y stories',['cover','subt']],['Ofertas y precios',['combos','precios','flyer','productos']],['Avisos y eventos',['aviso','agenda','evento','clases','hospedaje']]];
   const emit=k=>{ mkChip(k,TEMPLATES[k].label,0); bzDups(k).forEach(n=>mkChip(k,TEMPLATES[k].label+' '+n,n)); };
   if(keys.length<=6){ keys.forEach(emit); return; }
   const used=new Set(); TG.forEach(([g,ks])=>{ const have=ks.filter(k=>keys.includes(k)); if(!have.length) return; const h=document.createElement('div'); h.className='tplg'; h.textContent=g; box.appendChild(h); have.forEach(k=>{ used.add(k); emit(k); }); });
@@ -3929,6 +3975,7 @@ function buildFields00(){
   if(S.tpl==='equipos'){ buildEquiposUI(box); return; }
   if(S.tpl==='dts'){ buildDtsUI(box); return; }
   if(S.tpl==='zonas'){ buildZnUI(box); return; }
+  if(S.tpl==='copa'){ buildCpUI(box); return; }
   if(S.tpl==='arbitros'){ buildArbitrosUI(box); return; }
   if(S.tpl==='once'){ buildOnceUI(box); return; }
   if(S.tpl==='ascenso'){ buildAscUI(box); return; }

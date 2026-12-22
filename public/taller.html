@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 22/12 · 16:40</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 22/12 · 17:35</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -1509,6 +1509,8 @@ function drawBracket(c,W,y,bottom){
 const ABBR2=[[/^san mart[ií]n de tucum[aá]n$/i,'San Martín (T)'],[/^san mart[ií]n de san juan$/i,'San Martín (SJ)'],[/^san mart[ií]n de formosa$/i,'S. Martín (F)'],[/^defensores de belgrano$/i,'Def. de Belgrano'],[/^estudiantes de r[ií]o cuarto$/i,'Estudiantes RC']];
 function eqName(n){const f=nm(n); for(const [r,v] of ABBR2) if(r.test(f)) return v; return shortNm(n);}
 function wrapTxt(c,t,maxW){const w=mdConv(String(t||'')).split(/\s+/).filter(Boolean), out=[]; let cur=''; w.forEach(x=>{const t2=cur?cur+' '+x:x; if(c.measureText(t2).width>maxW&&cur){out.push(cur);cur=x}else cur=t2}); if(cur) out.push(cur); return MDRX.test(out.join(''))?mdBal(out):out;}
+/* Equipos 2027: los 36 clubes se buscan por su escudo fijo (no por alias aprendidos ni escudos subidos con nombre parecido) */
+function eqCrest(n){ try{ const z=znResolve(n); if(z.item&&z.item.k){ const im=crestImg.get(z.item.k); if(im) return im; } }catch(e){} return findCrest(n); }
 function drawEquiposBanner(c,W,H){
   const R=S.red, E=R.eq, lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const items=[...lines(E.stay).map(n=>({n,t:0})),...lines(E.down).map(n=>({n,t:1})),...lines(E.up).map(n=>({n,t:2}))];
@@ -1527,7 +1529,7 @@ function drawEquiposBanner(c,W,H){
   all.forEach((it,k)=>{const r=Math.floor(k/cols), cc=k%cols, cnt=Math.min(cols,n-r*cols), cx=gx+(gw-cnt*cell)/2+cc*cell+cell/2, cy=gy+(gh-rows*cell)/2+r*cell+cell/2;
     if(it.t){c.fillStyle=TC[it.t]; c.globalAlpha=.3; rr(c,cx-cell/2+3,cy-cell/2+3,cell-6,cell-6,12); c.fill(); c.globalAlpha=1;}
     if(it.slot){c.strokeStyle='rgba(255,255,255,.65)'; c.lineWidth=3; c.setLineDash([8,7]); c.beginPath(); c.arc(cx,cy,cs*.42,0,7); c.stroke(); c.setLineDash([]); c.fillStyle='rgba(255,215,0,.95)'; c.textAlign='center'; c.font=`700 ${cs*.5}px ${FN}`; c.fillText('?',cx,cy+cs*.18);}
-    else {const img=findCrest(it.n); if(img) drawBox(c,img,cx-cs/2,cy-cs/2,cs,cs); else {c.strokeStyle='rgba(255,255,255,.3)'; c.lineWidth=3; c.setLineDash([7,7]); c.beginPath(); c.arc(cx,cy,cs*.4,0,7); c.stroke(); c.setLineDash([]);}}
+    else {const img=eqCrest(it.n); if(img) drawBox(c,img,cx-cs/2,cy-cs/2,cs,cs); else {c.strokeStyle='rgba(255,255,255,.3)'; c.lineWidth=3; c.setLineDash([7,7]); c.beginPath(); c.arc(cx,cy,cs*.4,0,7); c.stroke(); c.setLineDash([]);}}
   });
   if(slots.length){c.font=`600 21px ${FN}`; c.fillStyle='rgba(255,215,0,.95)'; c.textAlign='left'; const tx='? A DEFINIR: '+slots.map(s=>String(s.l).replace(/\s*\(.*$/,'')).join('  ·  '); let t=tx; while(c.measureText(t).width>gw&&t.length>10) t=t.slice(0,-2); c.fillText(t,gx,H-26);}
 }
@@ -1632,7 +1634,7 @@ function drawEquipos(c,W,H,F){
     const cw=(W-80)/cols, rows=Math.ceil(n/cols), chh=Math.min(cw*1.12,gridAvail/rows), cs=Math.min(cw*.7,chh*.66)*((S.sz.eqc||100)/100);
     hitBox('','Escudos',40,y0,W-80,rows*chh,false,{ctrls:[{label:'Tamaño de los escudos',o:S.sz,k:'eqc',min:50,max:130,step:5,unit:'%',def:100},{label:'Tamaño de los nombres',o:S.sz,k:'eqn',min:50,max:160,step:5,unit:'%',def:100}]});
     items.forEach((it,k)=>{const r=Math.floor(k/cols), cc=k%cols, cnt=Math.min(cols,n-r*cols), x0=40+(W-80-cnt*cw)/2+cc*cw, cx=x0+cw/2, top=y0+r*chh;
-      const img=findCrest(it.n), cy=top+cs/2+4;
+      const img=eqCrest(it.n), cy=top+cs/2+4;
       if(it.t){c.fillStyle=TC[it.t]; c.globalAlpha=.22; rr(c,x0+4,top,cw-8,chh-6,12); c.fill(); c.globalAlpha=1;}
       if(img) drawBox(c,img,cx-cs/2,top+4,cs,cs); else {c.strokeStyle='rgba(255,255,255,.3)'; c.lineWidth=3; c.setLineDash([7,7]); c.beginPath(); c.arc(cx,cy,cs*.4,0,7); c.stroke(); c.setLineDash([]);}
       let t=eqName(it.n).toUpperCase(), fz=Math.min(26,cw*.17)*((S.sz.eqn||100)/100); c.font=`700 ${fz}px ${FD}`; const mw=cw-6;
@@ -2451,6 +2453,7 @@ function drawZnBg(c,W,H){
 }
 const ZN_INK='#F4F1EA', ZN_CELL='#161A20';
 function drawZonas(c,W,H,F){
+  if(S.format==='portada') return drawZonasBanner(c,W,H);
   const R=S.red, Z=R.zn, cs0=(S.sz.znCr==null?100:S.sz.znCr)/100, FI='Inter,Arial,sans-serif', M=64;
   c.textBaseline='alphabetic'; const ls=(cc,v)=>{ if('letterSpacing' in cc) cc.letterSpacing=v+'px'; };
   /* ---- título ---- */
@@ -2477,6 +2480,38 @@ function drawZonas(c,W,H,F){
         if(it){ const im=znImg(it), cs=side*.74*cs0; if(im) drawBox(cc,im,mx-cs/2,my-cs/2,cs,cs); else { cc.fillStyle='rgba(255,255,255,.08)'; cc.beginPath(); cc.arc(mx,my,cs*.4,0,7); cc.fill(); } }
         else { cc.strokeStyle='rgba(244,241,234,.1)'; cc.lineWidth=1; rrp(cc,bx+.5,by+.5,cw-1,ch-1,7); cc.stroke(); cc.font=`600 30px ${FN}`; cc.textAlign='center'; ls(cc,1); cc.fillStyle='rgba(244,241,234,.2)'; cc.fillText(num,mx,my+10); ls(cc,0); } }
       hitBox('','Escudos',x0,gridTop,colW,bottom-gridTop,false,{ctrls:[{label:'Tamaño de los escudos',o:S.sz,k:'znCr',min:60,max:120,step:5,unit:'%',def:100}]});
+      cc.restore(); });
+  });
+}
+/* Versión X (portada 3:1): título a la izquierda y las dos zonas a la derecha; abajo a la izquierda queda libre para la foto de perfil de X */
+function drawZonasBanner(c,W,H){
+  const R=S.red, Z=R.zn, cs0=(S.sz.znCr==null?100:S.sz.znCr)/100, FI='Inter,Arial,sans-serif', ls=(cc,v)=>{ if('letterSpacing' in cc) cc.letterSpacing=v+'px'; };
+  c.textBaseline='alphabetic';
+  const lx=64, lw=340;
+  let y=104; const T=String(R.znTitle||'').toUpperCase();
+  if(T.trim()) E(c,'znTitle',cc=>{ const ft=fit(cc,T,FN,700,lw,2,80,36,'znTitB'), s=ft.size, L=ft.lines, lh=s*1.0; cc.save(); cc.font=`700 ${s}px ${FN}`; cc.textAlign='left'; ls(cc,-s*.01);
+    L.forEach((l,i)=>{ const m=l.match(/^(.*?)(\s*\b(?:19|20)\d\d)$/), a=m?m[1]:l, b=m?m[2]:'', wa=cc.measureText(a).width; cc.fillStyle=ZN_INK; cc.fillText(a,lx,y+i*lh); if(b){ cc.fillStyle=DTS_CY; cc.fillText(b,lx+wa,y+i*lh); } });
+    ls(cc,0); hitLines(cc,'f-znTitle','Título',L,lx,y,s,lh,'left',false,{ctrls:[SZ('znTitB')]}); cc.restore(); });
+  const nT=Math.max(1,Math.min(2,(T.trim()?T.split(/\s+/).length:1)>2?2:1));
+  const sub=String(R.znSub||'').toUpperCase(); const ys=y+(nT-1)*60+46;
+  if(sub.trim()) E(c,'znSub',cc=>{ const ft=fit(cc,sub,FI,500,lw,1,20,12,'znSbB'), s=ft.size, l=ft.lines[0]||''; cc.save(); cc.font=`500 ${s}px ${FI}`; cc.textAlign='left'; ls(cc,s*.3);
+    cc.fillStyle='rgba(244,241,234,.8)'; cc.fillText(l,lx,ys); ls(cc,0); cc.fillStyle='rgba(244,241,234,.35)'; cc.fillRect(lx,ys-s-12,56,1);
+    hitLines(cc,'f-znSub','Subtítulo',[l],lx,ys,s,s,'left',false,{ctrls:[SZ('znSbB')]}); cc.restore(); });
+  /* zonas: 6 columnas x 3 filas cada una */
+  const gx0=470, gx1=W-52, zgap=56, zw=(gx1-gx0-zgap)/2, cg=8, cw=(zw-cg*5)/6, rowsH=cw*3+cg*2, hdr=44, top0=(H-(hdr+rowsH))/2, gridTop=top0+hdr;
+  const rrp=(cc,x,y2,w,h,r)=>{ cc.beginPath(); cc.moveTo(x+r,y2); cc.arcTo(x+w,y2,x+w,y2+h,r); cc.arcTo(x+w,y2+h,x,y2+h,r); cc.arcTo(x,y2+h,x,y2,r); cc.arcTo(x,y2,x+w,y2,r); cc.closePath(); };
+  E(c,'znDiv',cc=>{ cc.save(); cc.strokeStyle='rgba(244,241,234,.12)'; cc.lineWidth=1; const dx=gx0+zw+zgap/2; cc.beginPath(); cc.moveTo(dx+.5,top0); cc.lineTo(dx+.5,gridTop+rowsH); cc.stroke(); cc.restore(); });
+  ['a','b'].forEach((z,zi)=>{
+    const x0=gx0+zi*(zw+zgap), col=zi?DTS_AM:DTS_CY, items=Z[z]||[];
+    E(c,'znT'+z,cc=>{ const t=String(Z[z+'T']||'').toUpperCase(); if(!t.trim()) return; cc.save(); const ft=fit(cc,t,FN,700,zw*.6,1,30,16,'znTB'+z), l=ft.lines[0]||''; cc.font=`700 ${ft.size}px ${FN}`; cc.textAlign='left'; ls(cc,ft.size*.12); cc.fillStyle=ZN_INK; cc.fillText(l,x0,top0+24); ls(cc,0);
+      cc.fillStyle=col; cc.fillRect(x0,top0+34,zw,2);
+      hitLines(cc,'zn-'+z+'T','Título de la zona',[l],x0,top0+24,ft.size,ft.size,'left',false,{ctrls:[SZ('znTB'+z)]}); cc.restore(); });
+    E(c,'znG'+z,cc=>{ cc.save();
+      for(let i=0;i<ZN_MAX;i++){ const r=Math.floor(i/6), k=i%6, bx=x0+k*(cw+cg), by=gridTop+r*(cw+cg), it=items[i], mx=bx+cw/2, my=by+cw/2, num=String(i+1).padStart(2,'0');
+        cc.fillStyle=S.photo?'rgba(17,20,24,.72)':ZN_CELL; rrp(cc,bx,by,cw,cw,5); cc.fill();
+        if(it){ const im=znImg(it), q=cw*.76*cs0; if(im) drawBox(cc,im,mx-q/2,my-q/2,q,q); else { cc.fillStyle='rgba(255,255,255,.08)'; cc.beginPath(); cc.arc(mx,my,q*.4,0,7); cc.fill(); } }
+        else { cc.strokeStyle='rgba(244,241,234,.1)'; cc.lineWidth=1; rrp(cc,bx+.5,by+.5,cw-1,cw-1,5); cc.stroke(); cc.font=`600 20px ${FN}`; cc.textAlign='center'; ls(cc,1); cc.fillStyle='rgba(244,241,234,.2)'; cc.fillText(num,mx,my+7); ls(cc,0); } }
+      hitBox('','Escudos',x0,gridTop,zw,rowsH,false,{ctrls:[{label:'Tamaño de los escudos',o:S.sz,k:'znCr',min:60,max:120,step:5,unit:'%',def:100}]});
       cc.restore(); });
   });
 }
@@ -3253,8 +3288,33 @@ function makeCopyPN(kind){
     if(any){ ctx.push(md==='all'?'El camino al segundo ascenso:':(played?'Resultados y partidos de '+nm0+':':'Los partidos de '+nm0+':')); ctx.push(''); rows.filter((x,i)=>!(x===''&&i===0)).forEach(x=>ctx.push(x)); }
     else ctx.push('Reducido por el segundo ascenso.');
     cta=pick(['¿Quién llega mejor? Contanos 👇','¿Quién pasa? Te leemos 👇','¿A quién le ves más chances? 👇']); }
-  else if(t==='arbitros'){ hook=pick(['🟨 Estos son los árbitros designados','🟨 Designaciones: así se arbitra el reducido']); ctx.push(sent(S.red.arSub||'Reducido · Primera instancia')+'.'); cta=pick(['¿Qué opinás de las designaciones? 👇','¿Quién creés que va a tener el partido más caliente? 👇']); }
-  else { hook='📊 '+((TEMPLATES[t]&&TEMPLATES[t].label)||'Primera Nacional')+' de la Primera Nacional'; cta='Seguinos para no perderte nada 📲'; }
+  else if(t==='arbitros'){ hook=pick(['🟨 Estos son los árbitros designados','🟨 Designaciones: así se arbitra el reducido']); ctx.push(sent(S.red.arSub||'Reducido · Primera instancia')+'.'); { const ls=parseArb(S.red.arTxt==null?AR_DEF:S.red.arTxt); if(ls.length){ ctx.push(''); ls.forEach(m=>{ addC(m.a); addC(m.b); ctx.push('🟨 '+nm(m.a)+' vs '+nm(m.b)+(m.r[0]?' – '+m.r[0]:'')); }); } } cta=pick(['¿Qué opinás de las designaciones? 👇','¿Quién creés que va a tener el partido más caliente? 👇']); }
+  else if(t==='copa'){ const rows=cpaParse((S.red.cpa||{}).txt), nn=rows.length; clubs.push('Copa Argentina');
+    hook=pick(['🏆 Copa Argentina 2027: así quedaron los cruces de los clubes del Nacional','🏆 Se sorteó la Copa Argentina 2027 y estos son los partidos de los equipos de la Primera Nacional','🇦🇷 Copa Argentina 2027: los cruces de 32avos con clubes del Nacional']);
+    ctx.push('Se sorteó el cuadro en el predio Lionel Messi de Ezeiza y estos son los '+nn+' partidos de 32avos de final con equipos de la Primera Nacional 2027:'); ctx.push('');
+    rows.forEach(r=>ctx.push('⚔️ '+r[0].n+' vs '+r[1].n));
+    cta=pick(['¿Cuál es el cruce que más te gusta? ¿Quién avanza? Te leemos 👇','¿Qué equipo del Nacional creés que llega más lejos? 👇','Dejá tu pronóstico y etiquetá a un hincha 👇']); if(tw){ ctx.length=0; ctx.push('Los '+nn+' cruces de 32avos con clubes del Nacional 2027 👇'); } }
+  else if(t==='zonas'){ const Z=S.red.zn||{a:[],b:[]}, ZA=Z.a||[], ZB=Z.b||[], tt=x=>znPretty(x), nA=tt(Z.aT||'Zona A'), nB=tt(Z.bT||'Zona B');
+    hook=pick(['🎲 Se sortearon las zonas de la Primera Nacional 2027','🚨 Ya están las zonas de la Primera Nacional 2027','📋 Así quedaron las zonas de la Primera Nacional 2027']);
+    ctx.push('Con '+(ZA.length+ZB.length)+' equipos, este fue el resultado del sorteo:'); ctx.push('');
+    ctx.push('🔵 '+nA.toUpperCase()); ZA.forEach(x=>ctx.push('• '+x.n)); ctx.push(''); ctx.push('🟡 '+nB.toUpperCase()); ZB.forEach(x=>ctx.push('• '+x.n));
+    cta=pick(['¿Qué zona te parece más difícil? Te leemos 👇','¿En qué zona ves más candidatos al ascenso? 👇','¿Con qué zona te quedás? Dejá tu opinión 👇']); if(tw){ ctx.length=0; ctx.push('Ya están las '+(ZA.length+ZB.length)+' equipos repartidos en '+nA+' y '+nB+' 👇'); } }
+  else if(t==='equipos'){ const E0=S.red.eq||{}, L=x=>String(x||'').split('\n').map(q=>q.trim()).filter(Boolean).map(q=>nm(q)), st=L(E0.stay), dn=L(E0.down), up=L(E0.up), sl=(E0.slots||[]).map(q=>String(q.l||'').trim()).filter(Boolean), tot=st.length+dn.length+up.length+sl.length;
+    hook=pick(['📋 Así viene la Primera Nacional 2027: estos son los '+tot+' equipos','🚨 Ya están los '+tot+' equipos de la Primera Nacional 2027','🔄 Primera Nacional 2027: quiénes juegan, quiénes subieron y quiénes bajaron']);
+    if(up.length) ctx.push('⬆️ Ascendieron ('+up.length+'): '+up.join(', ')+'.'); if(dn.length) ctx.push('⬇️ Descendieron de Primera ('+dn.length+'): '+dn.join(', ')+'.'); if(st.length) ctx.push('✅ Continúan ('+st.length+'): '+st.join(', ')+'.'); if(sl.length) ctx.push('⏳ A confirmar: '+sl.join(', ')+'.');
+    cta=pick(['¿Cuál es el equipo que más te preocupa? Te leemos 👇','¿Quién es el candidato para 2027? 👇','¿Qué equipo creés que da la sorpresa? 👇']); if(tw){ ctx.length=0; if(up.length) ctx.push('⬆️ Ascendieron: '+up.join(', ')); if(dn.length) ctx.push('⬇️ Descendieron de Primera: '+dn.join(', ')); } }
+  else if(t==='dts'){ const D=S.red.dts||{}; hook='🔄 '+(nz(D.title)||'Los DTs de la Primera Nacional 2026'); if(nz(D.sub)) ctx.push(sent(D.sub)+'.'); ctx.push(''); (D.stats||[]).filter(x=>nz(x.b)||nz(x.l)).forEach(x=>ctx.push('📌 '+nz(x.b)+' '+nz(x.l))); if(nz(D.tS)) ctx.push('🏟 '+sent(D.tS)+'.'); ctx.push('➡️ Deslizá y mirá club por club.');
+    cta=pick(['¿Cuál fue el cambio de DT que más te sorprendió? 👇','¿Qué técnico se fue antes de tiempo? Te leemos 👇']); }
+  else if(t==='tabla'){ const rows=String(F.rows||'').split('\n').map(q=>q.trim()).filter(Boolean).map(q=>{ const p=q.split(/[,;\t]/).map(x=>x.trim()); return {n:p[0]||'',pj:p[1]||'',pts:p[2]||''}; }).filter(r=>r.n).slice(0,20), start=parseInt(F.startPos,10)||1;
+    hook='📊 '+(nz(F.tTitle)?sent(F.tTitle):'Así está la tabla de la Primera Nacional'); if(nz(F.tSub)) ctx.push(sent(F.tSub)+'.'); ctx.push(''); rows.forEach((r,i)=>{ ctx.push((start+i)+'. '+nm(r.n)+(r.pts?' – '+r.pts+' pts':'')+(r.pj?' ('+r.pj+' PJ)':'')); if(i<3) addC(r.n); });
+    cta=pick(['¿Quién termina arriba? Te leemos 👇','¿Quién se salva y quién se complica? 👇','¿Quién sorprende en la tabla? Contanos 👇']); }
+  else if(t==='resumen'){ const R=S.red, lst=(R.rs||[]).filter(k=>(k.home||k.away)&&(!R.rsOnly||String(k.hs??'').trim()!==''||String(k.as??'').trim()!==''));
+    hook='📋 '+(nz(R.rsTitle)?sent(R.rsTitle):'Resultados')+(nz(R.rsSub)?' · '+sent(R.rsSub):''); ctx.push(lst.length?'Así se dieron los partidos:':'Los partidos de la fecha:'); ctx.push(''); lst.forEach(k=>{ addC(k.home); addC(k.away); const hs=nz(k.hs), as=nz(k.as); ctx.push(hs!==''&&as!==''?'⚽ '+nm(k.home)+' '+hs+'-'+as+' '+nm(k.away):'⚔️ '+nm(k.home)+' vs '+nm(k.away)); });
+    cta=pick(['¿Cuál fue el mejor partido de la fecha? 👇','¿Qué resultado te sorprendió más? Te leemos 👇']); }
+  else { const T0=TEMPLATES[t]||{}, fl=(T0.fields||[]).filter(f=>f.t!=='crest'&&nz(F[f.k])&&!/^data:/.test(nz(F[f.k]))).slice(0,6), lab=T0.label||'Primera Nacional';
+    (T0.fields||[]).filter(f=>f.t==='crest').forEach(f=>addC(F[f.k]));
+    if(fl.length){ hook='📌 '+sent(nz(F[fl[0].k]).split('\n')[0]); fl.slice(1).forEach(f=>ctx.push('▪️ '+sent(nz(F[f.k]).replace(/\s*\n\s*/g,' · ')))); } else hook='📌 '+lab+' · Primera Nacional';
+    cta=pick(['¿Qué opinás? Te leemos en los comentarios 👇','Compartilo con un hincha 📲','Contanos qué te parece 👇']); }
   const base=['#PrimeraNacional','#AscensoArgentino','#FutbolArgentino'], tags=[...new Set([...clubs.map(tagify).filter(Boolean),...base,'#LigaProfesional'])].slice(0,a.id==='pn'?9:6), cc=ctx.filter((x,i,arr)=>x!==''||arr[i-1]!=='');
   if(tw){ let out=[hook,...cc.filter(Boolean).slice(0,3),'',cta].join('\n').replace(/\n{3,}/g,'\n\n')+'\n'+tags.slice(0,2).join(' '); if(out.length>280) out=out.slice(0,277).replace(/\s+\S*$/,'')+'…'; return out; }
   const h=a.handle?('📲 Seguinos: '+a.handle):'';
@@ -3651,7 +3711,7 @@ function draw(){
   S.logoBot=0; S.bzFlat=(typeof bzFlatOn==='function')?bzFlatOn():null;
   if(S.tr) S.bzFlat=null; else drawPhoto(c,W,H,tint);
   if(S.bzFlat){ if(!S.photo){ if(scMode()) drawScene(c,W,H); else { c.fillStyle=S.bzFlat.bg; c.fillRect(0,0,W,H); S.bzFlat.deco(c,W,H,S.bzFlat); } } drawHeader(c,W,F.top,currentAccount()); } else
-  if(S.tpl==='partido'){ if(S.tr!==2) drawDark(c,W,H,S.ly.ov/100); } else if(S.tpl==='dts'){ if(S.tr!==2) drawDtsBg(c,W,H); drawHeader(c,W,F.top,currentAccount()); } else if(S.tpl==='zonas'||S.tpl==='copa'){ if(S.tr!==2) drawZnBg(c,W,H); drawHeader(c,W,F.top,currentAccount()); } else {if(S.tpl==='subt'){ if(S.tr!==2) subtDim(c,W,H); } else if(S.tr!==2&&S.tpl!=='flyer') drawOverlay(c,W,H,tint,S.tpl==='tabla'||isRed(S.tpl)||S.tpl==='resumen'||S.tpl==='equipos'||S.tpl==='arbitros'||S.tpl==='precios'||S.tpl==='agenda'); if(S.format!=='portada') drawHeader(c,W,F.top,currentAccount());}
+  if(S.tpl==='partido'){ if(S.tr!==2) drawDark(c,W,H,S.ly.ov/100); } else if(S.tpl==='dts'){ if(S.tr!==2) drawDtsBg(c,W,H); drawHeader(c,W,F.top,currentAccount()); } else if(S.tpl==='zonas'||S.tpl==='copa'){ if(S.tr!==2) drawZnBg(c,W,H); if(S.format!=='portada') drawHeader(c,W,F.top,currentAccount()); } else {if(S.tpl==='subt'){ if(S.tr!==2) subtDim(c,W,H); } else if(S.tr!==2&&S.tpl!=='flyer') drawOverlay(c,W,H,tint,S.tpl==='tabla'||isRed(S.tpl)||S.tpl==='resumen'||S.tpl==='equipos'||S.tpl==='arbitros'||S.tpl==='precios'||S.tpl==='agenda'); if(S.format!=='portada') drawHeader(c,W,F.top,currentAccount());}
   try{ txGet().filter(b=>b.k&&!b.f).forEach(b=>drawShape(c,W,H,b)); }catch(e){}
   const _mo=moAny(); if(_mo) moSnapshot();
   const _tf0=({noticia:drawNoticia,resultado:drawResultado,consigna:drawConsigna,vs:drawVs,cruce:drawCruce,cita:drawCita,entradas:drawEntradas,entranking:drawEnRanking,tabla:drawTabla,partido:drawPartido,reducido:drawReducido,red_qf:drawReducido,red_sf:drawReducido,red_fin:drawReducido,red_all:drawReducido,resumen:drawResumen,equipos:drawEquipos,arbitros:drawArbitros,precios:drawLista,promos:drawPromos,combos:drawCombos,subt:drawSubt,agenda:drawLista,aviso:drawAviso,evento:drawEvento,hospedaje:drawHospedaje,flyer:drawFlyer,clases:drawClases,pension:drawPupilaje,pension2:drawPensionB,sorteo:(c,W,H,F)=>currentAccount().id==='fb'?drawSorteoFb(c,W,H,F):drawSorteo(c,W,H,F),antes:drawAntes,despues:drawAntes,colores:drawColores,cover:drawPortada,once:drawOnce,ascenso:drawAscenso,productos:drawProductos,dts:drawDts,zonas:drawZonas,copa:drawCopa})[S.tpl]; const _tfn0=(BIZ_T.includes(S.tpl)&&scMode()&&S.scProds.length)?((c2,W2,H2,F2)=>{ drawSceneProducts(c2,W2,H2,F2); _tf0(c2,W2,H2,F2); }):_tf0; const _tfn=(c2,W2,H2,F2)=>{ _tfn0(c2,W2,H2,F2); drawCircPh(c2,W2,H2,F2); }; S.segBase=S.segN; _tfn(c,W,H,F);
@@ -3696,7 +3756,7 @@ function mobInit(){
 }
 function buildFormats(){
   const box=$('#formats'); box.innerHTML='';
-  Object.entries(FORMATS).filter(([k])=>(S.tpl==='dts'||S.tpl==='zonas'||S.tpl==='copa')?k==='retrato':(k!=='portada'||S.tpl==='equipos')).forEach(([k,v])=>{const b=document.createElement('button');b.type='button';b.textContent=v.label;
+  Object.entries(FORMATS).filter(([k])=>(S.tpl==='zonas')?(k==='retrato'||k==='portada'):(S.tpl==='dts'||S.tpl==='copa')?k==='retrato':(k!=='portada'||S.tpl==='equipos')).forEach(([k,v])=>{const b=document.createElement('button');b.type='button';b.textContent=v.label;
     b.setAttribute('aria-pressed',k===S.format);b.onclick=()=>{S.format=k;S.ox=S.oy=0;buildFormats();buildQual();render()};box.appendChild(b)});
 }
 function buildTpls(){

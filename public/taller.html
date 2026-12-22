@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 22/12 · 13:05</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 22/12 · 14:10</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -2452,11 +2452,8 @@ const ZN_INK='#F4F1EA', ZN_CELL='#161A20';
 function drawZonas(c,W,H,F){
   const R=S.red, Z=R.zn, cs0=(S.sz.znCr==null?100:S.sz.znCr)/100, FI='Inter,Arial,sans-serif', M=64;
   c.textBaseline='alphabetic'; const ls=(cc,v)=>{ if('letterSpacing' in cc) cc.letterSpacing=v+'px'; };
-  /* ---- header: lockup a la izquierda, monograma a la derecha ---- */
-  E(c,'znBrand',cc=>{ cc.save(); cc.textAlign='left'; cc.fillStyle=ZN_INK; cc.font=`500 28px ${FI}`; ls(cc,.3); cc.fillText('Primera Nacional',M,100); cc.fillStyle='rgba(244,241,234,.55)'; cc.font=`400 24px ${FI}`; ls(cc,.2); cc.fillText('@primeranacionalok',M,134); ls(cc,0);
-    const mx=W-M-38, my=112; cc.strokeStyle='rgba(244,241,234,.6)'; cc.lineWidth=1.5; cc.beginPath(); cc.arc(mx,my,38,0,7); cc.stroke(); cc.fillStyle=ZN_INK; cc.font=`700 30px ${FN}`; cc.textAlign='center'; ls(cc,1); cc.fillText('PN',mx,my+10); ls(cc,0); cc.restore(); });
   /* ---- título ---- */
-  let y=266; const T=String(R.znTitle||'').toUpperCase();
+  let y=294; const T=String(R.znTitle||'').toUpperCase();
   if(T.trim()) E(c,'znTitle',cc=>{ const ft=fit(cc,T,FN,700,W-M*2,1,128,56,'znTit'), s=ft.size, l=ft.lines[0]||''; cc.save(); cc.font=`700 ${s}px ${FN}`; cc.textAlign='left'; ls(cc,-s*.012); const m=l.match(/^(.*?)(\s*\b(?:19|20)\d\d)$/), a=m?m[1]:l, b=m?m[2]:'', wa=cc.measureText(a).width, wb=b?cc.measureText(b).width:0, x=(W-wa-wb)/2;
     cc.fillStyle=ZN_INK; cc.fillText(a,x,y); if(b){ cc.fillStyle=DTS_CY; cc.fillText(b,x+wa,y); } ls(cc,0);
     hitLines(cc,'f-znTitle','Título',[l],W/2,y,s,s,'center',false,{ctrls:[SZ('znTit')]}); cc.restore(); });
@@ -3603,7 +3600,7 @@ function draw(){
   S.logoBot=0; S.bzFlat=(typeof bzFlatOn==='function')?bzFlatOn():null;
   if(S.tr) S.bzFlat=null; else drawPhoto(c,W,H,tint);
   if(S.bzFlat){ if(!S.photo){ if(scMode()) drawScene(c,W,H); else { c.fillStyle=S.bzFlat.bg; c.fillRect(0,0,W,H); S.bzFlat.deco(c,W,H,S.bzFlat); } } drawHeader(c,W,F.top,currentAccount()); } else
-  if(S.tpl==='partido'){ if(S.tr!==2) drawDark(c,W,H,S.ly.ov/100); } else if(S.tpl==='dts'){ if(S.tr!==2) drawDtsBg(c,W,H); drawHeader(c,W,F.top,currentAccount()); } else if(S.tpl==='zonas'){ if(S.tr!==2) drawZnBg(c,W,H); } else {if(S.tpl==='subt'){ if(S.tr!==2) subtDim(c,W,H); } else if(S.tr!==2&&S.tpl!=='flyer') drawOverlay(c,W,H,tint,S.tpl==='tabla'||isRed(S.tpl)||S.tpl==='resumen'||S.tpl==='equipos'||S.tpl==='arbitros'||S.tpl==='precios'||S.tpl==='agenda'); if(S.format!=='portada') drawHeader(c,W,F.top,currentAccount());}
+  if(S.tpl==='partido'){ if(S.tr!==2) drawDark(c,W,H,S.ly.ov/100); } else if(S.tpl==='dts'){ if(S.tr!==2) drawDtsBg(c,W,H); drawHeader(c,W,F.top,currentAccount()); } else if(S.tpl==='zonas'){ if(S.tr!==2) drawZnBg(c,W,H); drawHeader(c,W,F.top,currentAccount()); } else {if(S.tpl==='subt'){ if(S.tr!==2) subtDim(c,W,H); } else if(S.tr!==2&&S.tpl!=='flyer') drawOverlay(c,W,H,tint,S.tpl==='tabla'||isRed(S.tpl)||S.tpl==='resumen'||S.tpl==='equipos'||S.tpl==='arbitros'||S.tpl==='precios'||S.tpl==='agenda'); if(S.format!=='portada') drawHeader(c,W,F.top,currentAccount());}
   try{ txGet().filter(b=>b.k&&!b.f).forEach(b=>drawShape(c,W,H,b)); }catch(e){}
   const _mo=moAny(); if(_mo) moSnapshot();
   const _tf0=({noticia:drawNoticia,resultado:drawResultado,consigna:drawConsigna,vs:drawVs,cruce:drawCruce,cita:drawCita,entradas:drawEntradas,entranking:drawEnRanking,tabla:drawTabla,partido:drawPartido,reducido:drawReducido,red_qf:drawReducido,red_sf:drawReducido,red_fin:drawReducido,red_all:drawReducido,resumen:drawResumen,equipos:drawEquipos,arbitros:drawArbitros,precios:drawLista,promos:drawPromos,combos:drawCombos,subt:drawSubt,agenda:drawLista,aviso:drawAviso,evento:drawEvento,hospedaje:drawHospedaje,flyer:drawFlyer,clases:drawClases,pension:drawPupilaje,pension2:drawPensionB,sorteo:(c,W,H,F)=>currentAccount().id==='fb'?drawSorteoFb(c,W,H,F):drawSorteo(c,W,H,F),antes:drawAntes,despues:drawAntes,colores:drawColores,cover:drawPortada,once:drawOnce,ascenso:drawAscenso,productos:drawProductos,dts:drawDts,zonas:drawZonas})[S.tpl]; const _tfn0=(BIZ_T.includes(S.tpl)&&scMode()&&S.scProds.length)?((c2,W2,H2,F2)=>{ drawSceneProducts(c2,W2,H2,F2); _tf0(c2,W2,H2,F2); }):_tf0; const _tfn=(c2,W2,H2,F2)=>{ _tfn0(c2,W2,H2,F2); drawCircPh(c2,W2,H2,F2); }; S.segBase=S.segN; _tfn(c,W,H,F);

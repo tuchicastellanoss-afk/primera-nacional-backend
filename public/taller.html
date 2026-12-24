@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 24/12 · 08:35</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 24/12 · 08:55</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -419,6 +419,7 @@ const TEMPLATES = {
   precios:{label:'Lista de precios',main:null,fields:[]},
   promos:{label:'Super promos',main:null,fields:[]},
   aviso:{label:'Aviso con texto',main:null,fields:[]},
+  saludo:{label:'Saludo (Navidad)',main:null,fields:[]},
   agenda:{label:'Agenda / horarios',main:null,fields:[]},
   evento:{label:'Evento',main:null,fields:[]},
   hospedaje:{label:'Hospedaje',main:null,fields:[]},
@@ -1764,8 +1765,8 @@ function drawArbitros(c,W,H,F){
   });
 }
 /* ================= CUENTAS DE NEGOCIOS: lista de precios, aviso, agenda, evento ================= */
-const BIZ_T=['subt','combos','precios','promos','aviso','agenda','evento','hospedaje','flyer','clases','pension','pension2','sorteo','antes','despues','colores','cover'];
-const ACC_TPLS={tz:['cover','combos','precios','aviso','productos'],se:['cover','sorteo','combos','precios','aviso','productos'],fb:['cover','promos','flyer','antes','despues','colores','sorteo','combos','precios','aviso','productos'],mz:['cover','precios','aviso','productos'],lg:['cover','subt','clases','pension','pension2','evento','hospedaje','agenda','precios','aviso','productos']};
+const BIZ_T=['subt','combos','precios','promos','aviso','saludo','agenda','evento','hospedaje','flyer','clases','pension','pension2','sorteo','antes','despues','colores','cover'];
+const ACC_TPLS={tz:['cover','combos','precios','aviso','productos'],se:['cover','sorteo','combos','precios','aviso','productos'],fb:['cover','promos','flyer','antes','despues','colores','sorteo','combos','precios','aviso','productos'],mz:['cover','precios','aviso','saludo','productos'],lg:['cover','subt','clases','pension','pension2','evento','hospedaje','agenda','precios','aviso','productos']};
 function tplKeys(){
   const a=currentAccount(), base=Object.keys(TEMPLATES).filter(k=>k==='reducido'||!isRed(k)), fbk=base.filter(k=>!BIZ_T.includes(k)); const nopn=fbk.filter(k=>k!=='entradas'&&k!=='entranking'&&k!=='once'&&k!=='ascenso'&&k!=='cruce'&&k!=='cita');
   if(ACC_TPLS[a.id]) return ACC_TPLS[a.id]; if(a.id==='pn') return fbk; return [...nopn,'cover','precios','aviso'];
@@ -1860,6 +1861,7 @@ const bzTh=()=>{
   try{ (t.fonts||[]).forEach(ensureFont); }catch(e){} return t;
 };
 const BZ_DEF={
+  mz:{saludo:{title:'¡FELIZ NAVIDAD!',text:'Que estas fiestas las puertas de su casa\nse abran a lo que más importa: la familia y los afectos.\n¡Muy felices fiestas!',c1:'',c2:''}},
   tz:{
     precios:{title:'LISTA DE PRECIOS',sub:'Herramientas',items:'Amoladora angular 115 mm - $00.000\nTaladro percutor 13 mm - $00.000\nJuego de llaves combinadas - $00.000\nCaja de herramientas 19" - $00.000\nEscalera de aluminio - $00.000',c1:'',c2:''},
     aviso:{lines:'NUEVOS HORARIOS\nLUNES A VIERNES DE 9 A 18\nSÁBADOS DE 9 A 13',sub:'',sticker:'',pos:'low',box:'color',c1:'',c2:''},
@@ -2811,6 +2813,16 @@ function drawAviso(c,W,H,F){
     const f2=fit(c,st.join('\n').toUpperCase(),TH.font,TH.hw,r*1.55,3,r*.5,14); c.fillStyle=boxOn&&d.box==='color'?TH.acc===TH.ink?'#000':'#111':TH.on; c.font=`${TH.hw} ${f2.size}px ${TH.font}`; c.textAlign='center'; const th2=f2.lines.length*f2.size; f2.lines.forEach((l,i)=>c.fillText(l,sx,sy-th2/2+f2.size*.82+i*f2.size));
     hitBox('f-bSticker','Sello',sx-r,sy-r,r*2,r*2,true,{ctrls:[{label:'Tamaño del sello',o:S.sz,k:'bSticker',min:50,max:170,step:5,unit:'%',def:100}]}); }
 }
+function drawSaludo(c,W,H,F){
+  const d=bzData(), q=(S.qNow||1), M=Math.round(W*.056), FH='"Archivo","Arial Black",sans-serif', FB='"Montserrat","Arial",sans-serif', story=S.format==='story';
+  const title=String(d.title||'').trim().toUpperCase(), txt=String(d.text||'').trim();
+  const tF=title?fit(c,title,FH,'italic 800',W-2*M-W*.04,1,Math.round(W*.15),36,'svT'):null;
+  const sF=txt?fit(c,txt,FB,'600',W-2*M,txt.split(/\r?\n/).filter(l=>l.trim()).length,Math.round(W*.04),16,'svS'):null;
+  const th=tF?tF.size*1.02:0, gap=(tF&&sF)?W*.016:0, sh=sF?sF.lines.length*sF.size*1.3:0, yB=Math.max((S.logoBot||0)+40,story?H*.78:H*.835), yT=yB-th-gap-sh;
+  c.textAlign='left'; c.textBaseline='alphabetic';
+  if(tF) E(c,'svT',cc=>{ cc.save(); cc.textAlign='left'; cc.textBaseline='alphabetic'; cc.shadowColor='rgba(0,0,0,.38)'; cc.shadowBlur=14*q; cc.shadowOffsetY=4*q; cc.fillStyle='#ffffff'; cc.font=`italic 800 ${tF.size}px ${FH}`; cc.fillText(tF.lines[0],M,yT+tF.size*.86); cc.restore(); hitBox('f-svT','Título',M,yT,W-2*M,th,false,{ctrls:[SZ('svT')]}); });
+  if(sF){ const y0=yT+th+gap; E(c,'svS',cc=>{ cc.save(); cc.textAlign='left'; cc.textBaseline='alphabetic'; cc.shadowColor='rgba(0,0,0,.35)'; cc.shadowBlur=10*q; cc.shadowOffsetY=3*q; cc.fillStyle='#5ad1f6'; cc.font=`600 ${sF.size}px ${FB}`; sF.lines.forEach((l,i)=>cc.fillText(l,M,y0+sF.size*.98+i*sF.size*1.3)); cc.restore(); hitBox('f-svS','Texto',M,y0,W-2*M,sh,true,{ctrls:[SZ('svS')]}); }); }
+}
 /* ===== Portadas (cuentas de negocios): titular en dos líneas, cartel de color y foto del producto en círculo ===== */
 let CV_IMG=null;
 function drawPortada(c,W,H,F){
@@ -3397,6 +3409,10 @@ function buildBizUI(box){
     F('coT','Título','title',true,60); F('coG1','Subtítulo 1','g1'); F('coL1','Colores 1 (uno por línea; opcional "Nombre #hex")','l1',true,140); F('coG2','Subtítulo 2','g2'); F('coL2','Colores 2 (uno por línea)','l2',true,90); F('c1','WhatsApp (en la pastilla blanca)','c1');
     const h=document.createElement('p'); h.className='hint'; h.textContent='Cada color lleva su cuadradito. Si el nombre no es de la lista, agregá el color así: Verde Lima #8fd14f'; w.appendChild(h);
     ctl(w,'Tamaño del título',S.sz,'coT',{min:40,max:140,step:5,unit:'%',def:100});
+  } else if(t==='saludo'){
+    F('svT','Título','title'); F('svS','Texto (cada línea va en una línea)','text',true,110);
+    ctl(w,'Tamaño del título',S.sz,'svT',{min:30,max:200,step:5,unit:'%',def:100}); ctl(w,'Tamaño del texto',S.sz,'svS',{min:30,max:200,step:5,unit:'%',def:100});
+    const h=document.createElement('p'); h.className='hint'; h.textContent='Sale sin fondo: el fondo lo ponés vos. Arriba, en "Fondo", queda elegido "Transparente (solo diseño)".'; w.appendChild(h);
   } else if(t==='aviso'){
     F('bLines','Texto principal (cada línea va en una línea)','lines',true,110); F('bSub','Texto chico abajo (opcional)','sub'); F('bSticker','Sello redondo (opcional, ej: NUEVO INGRESO)','sticker',true,60);
     bzSelect(w,'Recuadro del texto',d,'box',[['color','Color de la marca'],['white','Blanco'],['dark','Oscuro'],['none','Sin recuadro']]); bzSelect(w,'Posición',d,'pos',[['low','Abajo'],['mid','En el medio'],['top','Arriba']]);
@@ -3709,12 +3725,14 @@ function draw(){
   if(S.tpl==='partido'&&!S.exporting) saveCard();
   if(!S.exporting&&!(window.VID&&VID.playing)){ queueSave(); histQueue(); }
   S.logoBot=0; S.bzFlat=(typeof bzFlatOn==='function')?bzFlatOn():null;
+  if(S.tpl==='saludo'&&S._svTr!==1&&!S.tr){ S._svTr=1; S.tr=2; try{ $('#trSel').value='2'; }catch(e){} } else if(S.tpl!=='saludo'&&S._svTr===1){ S._svTr=0; if(S.tr===2){ S.tr=0; try{ $('#trSel').value='0'; }catch(e){} } }
+  try{ trUI(); }catch(e){}
   if(S.tr) S.bzFlat=null; else drawPhoto(c,W,H,tint);
   if(S.bzFlat){ if(!S.photo){ if(scMode()) drawScene(c,W,H); else { c.fillStyle=S.bzFlat.bg; c.fillRect(0,0,W,H); S.bzFlat.deco(c,W,H,S.bzFlat); } } drawHeader(c,W,F.top,currentAccount()); } else
   if(S.tpl==='partido'){ if(S.tr!==2) drawDark(c,W,H,S.ly.ov/100); } else if(S.tpl==='dts'){ if(S.tr!==2) drawDtsBg(c,W,H); drawHeader(c,W,F.top,currentAccount()); } else if(S.tpl==='zonas'||S.tpl==='copa'){ if(S.tr!==2) drawZnBg(c,W,H); if(S.format!=='portada') drawHeader(c,W,F.top,currentAccount()); } else {if(S.tpl==='subt'){ if(S.tr!==2) subtDim(c,W,H); } else if(S.tr!==2&&S.tpl!=='flyer') drawOverlay(c,W,H,tint,S.tpl==='tabla'||isRed(S.tpl)||S.tpl==='resumen'||S.tpl==='equipos'||S.tpl==='arbitros'||S.tpl==='precios'||S.tpl==='agenda'); if(S.format!=='portada') drawHeader(c,W,F.top,currentAccount());}
   try{ txGet().filter(b=>b.k&&!b.f).forEach(b=>drawShape(c,W,H,b)); }catch(e){}
   const _mo=moAny(); if(_mo) moSnapshot();
-  const _tf0=({noticia:drawNoticia,resultado:drawResultado,consigna:drawConsigna,vs:drawVs,cruce:drawCruce,cita:drawCita,entradas:drawEntradas,entranking:drawEnRanking,tabla:drawTabla,partido:drawPartido,reducido:drawReducido,red_qf:drawReducido,red_sf:drawReducido,red_fin:drawReducido,red_all:drawReducido,resumen:drawResumen,equipos:drawEquipos,arbitros:drawArbitros,precios:drawLista,promos:drawPromos,combos:drawCombos,subt:drawSubt,agenda:drawLista,aviso:drawAviso,evento:drawEvento,hospedaje:drawHospedaje,flyer:drawFlyer,clases:drawClases,pension:drawPupilaje,pension2:drawPensionB,sorteo:(c,W,H,F)=>currentAccount().id==='fb'?drawSorteoFb(c,W,H,F):drawSorteo(c,W,H,F),antes:drawAntes,despues:drawAntes,colores:drawColores,cover:drawPortada,once:drawOnce,ascenso:drawAscenso,productos:drawProductos,dts:drawDts,zonas:drawZonas,copa:drawCopa})[S.tpl]; const _tfn0=(BIZ_T.includes(S.tpl)&&scMode()&&S.scProds.length)?((c2,W2,H2,F2)=>{ drawSceneProducts(c2,W2,H2,F2); _tf0(c2,W2,H2,F2); }):_tf0; const _tfn=(c2,W2,H2,F2)=>{ _tfn0(c2,W2,H2,F2); drawCircPh(c2,W2,H2,F2); }; S.segBase=S.segN; _tfn(c,W,H,F);
+  const _tf0=({noticia:drawNoticia,resultado:drawResultado,consigna:drawConsigna,vs:drawVs,cruce:drawCruce,cita:drawCita,entradas:drawEntradas,entranking:drawEnRanking,tabla:drawTabla,partido:drawPartido,reducido:drawReducido,red_qf:drawReducido,red_sf:drawReducido,red_fin:drawReducido,red_all:drawReducido,resumen:drawResumen,equipos:drawEquipos,arbitros:drawArbitros,precios:drawLista,promos:drawPromos,combos:drawCombos,subt:drawSubt,agenda:drawLista,aviso:drawAviso,saludo:drawSaludo,evento:drawEvento,hospedaje:drawHospedaje,flyer:drawFlyer,clases:drawClases,pension:drawPupilaje,pension2:drawPensionB,sorteo:(c,W,H,F)=>currentAccount().id==='fb'?drawSorteoFb(c,W,H,F):drawSorteo(c,W,H,F),antes:drawAntes,despues:drawAntes,colores:drawColores,cover:drawPortada,once:drawOnce,ascenso:drawAscenso,productos:drawProductos,dts:drawDts,zonas:drawZonas,copa:drawCopa})[S.tpl]; const _tfn0=(BIZ_T.includes(S.tpl)&&scMode()&&S.scProds.length)?((c2,W2,H2,F2)=>{ drawSceneProducts(c2,W2,H2,F2); _tf0(c2,W2,H2,F2); }):_tf0; const _tfn=(c2,W2,H2,F2)=>{ _tfn0(c2,W2,H2,F2); drawCircPh(c2,W2,H2,F2); }; S.segBase=S.segN; _tfn(c,W,H,F);
   if(_mo) moApply(c,_tfn,W,H,F);
   drawTexts(c,W,H);
   if(!S.exporting){ try{ tAutoHits(); }catch(e){} }
@@ -3734,7 +3752,7 @@ function buildAccounts(){
     box.appendChild(b)});
 }
 /* ---- celular: menú de diseños + botón volver ---- */
-const MOBI={antes:['🧽','Pintura: foto del antes'],despues:['✨','Pintura: foto del después'],colores:['🎨','Carta de colores de pintura'],sorteo:['🎁','Sorteo con premio y pasos'],cover:['🎬','Portada de reel'],combos:['🧺','Combos con precio'],subt:['💬','Texto para stories y reels'],noticia:['📰','Titular + escudo'],consigna:['❓','Pregunta A o B'],vs:['⚔️','Dos equipos'],cruce:['🏟️','Un cruce, ida y vuelta'],cita:['🗣️','Frase con foto'],partido:['⚽','Resultados del día'],tabla:['📊','Tabla de posiciones'],reducido:['🏆','Todas las instancias'],resumen:['📋','Resumen de la fecha'],equipos:['🧩','Equipos 2027'],arbitros:['🟨','Árbitros'],once:['⭐','Formación 4-4-2 y más'],ascenso:['🚀','Ascendió a Primera'],precios:['🏷️','Lista de precios'],promos:['🔥','Super promos con precios'],aviso:['📢','Aviso con texto'],agenda:['🗓️','Horarios de la semana'],evento:['🎉','Fecha, hora y lugar'],hospedaje:['🛏️','Hospedaje con datos'],clases:['🐴','Info de las clases'],pension:['🌿','Pastoreo y pensión a box'],pension2:['🌿','Pensión: diseño en dos columnas'],productos:['🛒','Producto de Mercado Libre con link']};
+const MOBI={antes:['🧽','Pintura: foto del antes'],despues:['✨','Pintura: foto del después'],colores:['🎨','Carta de colores de pintura'],sorteo:['🎁','Sorteo con premio y pasos'],cover:['🎬','Portada de reel'],combos:['🧺','Combos con precio'],subt:['💬','Texto para stories y reels'],noticia:['📰','Titular + escudo'],consigna:['❓','Pregunta A o B'],vs:['⚔️','Dos equipos'],cruce:['🏟️','Un cruce, ida y vuelta'],cita:['🗣️','Frase con foto'],partido:['⚽','Resultados del día'],tabla:['📊','Tabla de posiciones'],reducido:['🏆','Todas las instancias'],resumen:['📋','Resumen de la fecha'],equipos:['🧩','Equipos 2027'],arbitros:['🟨','Árbitros'],once:['⭐','Formación 4-4-2 y más'],ascenso:['🚀','Ascendió a Primera'],precios:['🏷️','Lista de precios'],promos:['🔥','Super promos con precios'],aviso:['📢','Aviso con texto'],saludo:['🎄','Saludo con título y texto'],agenda:['🗓️','Horarios de la semana'],evento:['🎉','Fecha, hora y lugar'],hospedaje:['🛏️','Hospedaje con datos'],clases:['🐴','Info de las clases'],pension:['🌿','Pastoreo y pensión a box'],pension2:['🌿','Pensión: diseño en dos columnas'],productos:['🛒','Producto de Mercado Libre con link']};
 const isMob=()=>matchMedia('(max-width:860px)').matches;
 function mobMenu(show){ const m=document.getElementById('menuM'); if(!m) return; m.hidden=!show; document.body.style.overflow=show?'hidden':''; if(show){ mobBuild(); m.scrollTop=0; } }
 function mobBuild(){
@@ -4569,7 +4587,7 @@ function buildQual(){
   sel.value=S.quality;
 }
 $('#qual').onchange=e=>{S.quality=e.target.value;persist()};
-S.tr=0; function trUI(){ cv.style.backgroundColor=S.tr?'#fff':''; cv.style.backgroundImage=S.tr?'linear-gradient(45deg,#d9dce1 25%,transparent 25%,transparent 75%,#d9dce1 75%),linear-gradient(45deg,#d9dce1 25%,transparent 25%,transparent 75%,#d9dce1 75%)':''; cv.style.backgroundSize=S.tr?'24px 24px':''; cv.style.backgroundPosition=S.tr?'0 0,12px 12px':''; }
+S.tr=0; function trUI(){ const dk=S.tpl==='saludo', k=(S.tr?(dk?'d':'l'):'')+(S.tr?'1':''); if(cv._trk===k) return; cv._trk=k; const a=dk?'#1d4f6e':'#d9dce1', b=dk?'#256386':'#fff'; cv.style.backgroundColor=S.tr?b:''; cv.style.backgroundImage=S.tr?`linear-gradient(45deg,${a} 25%,transparent 25%,transparent 75%,${a} 75%),linear-gradient(45deg,${a} 25%,transparent 25%,transparent 75%,${a} 75%)`:''; cv.style.backgroundSize=S.tr?'24px 24px':''; cv.style.backgroundPosition=S.tr?'0 0,12px 12px':''; }
 $('#trSel').onchange=e=>{S.tr=+e.target.value; trUI(); render()};
 $('#dl').onclick=()=>download(); $('#dlJpg').onclick=()=>download('jpg');
 

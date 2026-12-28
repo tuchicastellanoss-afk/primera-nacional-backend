@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 24/12 · 09:58</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 28/12 · 09:10</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -4556,7 +4556,7 @@ cv.addEventListener('pointermove',e=>{
   if(S.reorder){ const r0=cv.getBoundingClientRect(), F0=FORMATS[S.format]; S.reorder.to=photoAt(F0.w,F0.h,(e.clientX-r0.left)*F0.w/r0.width,(e.clientY-r0.top)*F0.h/r0.height); render(); return; }
   if(S.rtp&&Math.hypot(e.clientX-S.rtp.x,e.clientY-S.rtp.y)>9) clearTimeout(S.rt);
   if(!drag)return;const k=FORMATS[S.format].w/cv.getBoundingClientRect().width, nx=drag.ox+(e.clientX-drag.x)*k, ny=drag.oy+(e.clientY-drag.y)*k; PS.set(drag.w-1,{...PS.get(drag.w-1),ox:nx,oy:ny}); render()});
-/* selección múltiple: arrastrar un recuadro (botón "Seleccionar varios" o Shift+arrastrar) → mover y cambiar tamaño de todo junto */
+/* selección múltiple: arrastrar un recuadro (botón "Seleccionar varios", Shift+arrastrar, o Ctrl/Cmd+clic para ir sumando de a uno) → mover y cambiar tamaño de todo junto */
 S.msel=[]; S.mselMode=false; S.marq=null; let MG=null, MBASE={};
 function msItems(){ return (S.msel||[]).map(k=>S.hitsAll.find(z=>z.key===k)).filter(Boolean); }
 function msBounds(){ const it=msItems(); if(!it.length) return null; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; it.forEach(h=>{ const x=h.x+(h.o.dx||0), y=h.y+(h.o.dy||0); x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x+h.w); y1=Math.max(y1,y+h.h); }); return {x:x0,y:y0,w:x1-x0,h:y1-y0}; }
@@ -4569,8 +4569,9 @@ function msBar(){ let b=document.getElementById('msBar'); const n=msItems().leng
     b.querySelector('#msOk').addEventListener('click',()=>{ S.msel=[]; S.mselMode=false; MBASE={}; const mb=document.getElementById('msBtn'); if(mb) mb.classList.remove('on'); b.remove(); render(); }); }
   b.querySelector('#msN').textContent=n+(n===1?' elemento':' elementos'); }
 { const mb=document.getElementById('msBtn'); if(mb) mb.addEventListener('click',()=>{ S.mselMode=!S.mselMode; mb.style.outline=S.mselMode?'2px solid #4f6bff':''; mb.style.background=S.mselMode?'#e6ebff':''; if(!S.mselMode){ S.msel=[]; msBar(); render(); } }); }
-cv.addEventListener('pointerdown',e=>{ if(PTR&&PTR.size>1) return; const L=msLocal(e), sb=msBounds(), inSel=sb&&L.x>=sb.x-10&&L.x<=sb.x+sb.w+10&&L.y>=sb.y-10&&L.y<=sb.y+sb.h+10;
-  if(inSel){ MG={t:'move',x:L.x,y:L.y,base:msItems().map(h=>({o:h.o,ox:h.o.dx||0,oy:h.o.dy||0}))}; }
+cv.addEventListener('pointerdown',e=>{ if(PTR&&PTR.size>1) return; const L=msLocal(e), add=e.ctrlKey||e.metaKey, inSel=!add&&msItems().some(h=>{ const x=h.x+(h.o.dx||0), y=h.y+(h.o.dy||0); return L.x>=x-6&&L.x<=x+h.w+6&&L.y>=y-6&&L.y<=y+h.h+6; });
+  if(add){ MG={t:'marq',add:true,x:L.x,y:L.y}; S.marq={x0:L.x,y0:L.y,x1:L.x,y1:L.y}; }
+  else if(inSel){ MG={t:'move',x:L.x,y:L.y,base:msItems().map(h=>({o:h.o,ox:h.o.dx||0,oy:h.o.dy||0}))}; }
   else if(S.mselMode||e.shiftKey){ MG={t:'marq',x:L.x,y:L.y}; S.marq={x0:L.x,y0:L.y,x1:L.x,y1:L.y}; }
   else return;
   cv.setPointerCapture(e.pointerId); tap=null; drag=null; elDrag=null; clearTimeout(S.rt); clearTimeout(S.gt); e.stopImmediatePropagation(); e.preventDefault(); },true);
@@ -4579,7 +4580,11 @@ cv.addEventListener('pointermove',e=>{ if(!MG) return; const L=msLocal(e); e.sto
   else { const dx=L.x-MG.x, dy=L.y-MG.y; MG.base.forEach(b=>{ b.o.dx=Math.round(b.ox+dx); b.o.dy=Math.round(b.oy+dy); }); persist(); render(); } },true);
 cv.addEventListener('pointerup',e=>{ if(!MG) return; e.stopImmediatePropagation(); const g=MG; MG=null;
   if(g.t==='marq'){ const m=S.marq; S.marq=null; const x0=Math.min(m.x0,m.x1), y0=Math.min(m.y0,m.y1), x1=Math.max(m.x0,m.x1), y1=Math.max(m.y0,m.y1), tiny=(x1-x0)<8&&(y1-y0)<8;
-    S.msel=S.hitsAll.filter(h=>{ const x=h.x+(h.o.dx||0), y=h.y+(h.o.dy||0); return tiny? (m.x0>=x&&m.x0<=x+h.w&&m.y0>=y&&m.y0<=y+h.h) : (x<x1&&x+h.w>x0&&y<y1&&y+h.h>y0); }).map(h=>h.key); MBASE={}; const sl=document.getElementById('msSz'); if(sl){ sl.value=100; document.getElementById('msV').textContent='100%'; } }
+    let sel=S.hitsAll.filter(h=>{ const x=h.x+(h.o.dx||0), y=h.y+(h.o.dy||0); return tiny? (m.x0>=x&&m.x0<=x+h.w&&m.y0>=y&&m.y0<=y+h.h) : (x<x1&&x+h.w>x0&&y<y1&&y+h.h>y0); });
+    if(tiny&&sel.length>1){ sel=[sel.reduce((a,b)=>(a.w*a.h<=b.w*b.h?a:b))]; }
+    const keys=sel.map(h=>h.key);
+    if(g.add){ const cur=new Set(S.msel||[]); if(tiny){ keys.forEach(k=>cur.has(k)?cur.delete(k):cur.add(k)); } else keys.forEach(k=>cur.add(k)); S.msel=[...cur]; } else S.msel=keys;
+    MBASE={}; const sl=document.getElementById('msSz'); if(sl){ sl.value=100; document.getElementById('msV').textContent='100%'; } }
   msBar(); render(); },true);
 cv.addEventListener('pointercancel',()=>{clearTimeout(S.rt);S.reorder=null;drag=null;tap=null;elDrag=null;S.guide=null;render()});
 

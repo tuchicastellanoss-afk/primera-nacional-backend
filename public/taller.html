@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 29/12 · 15:50</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 29/12 · 15:58</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -2850,7 +2850,6 @@ function svImg(src){ if(!src) return null; let e=SV_IMC[src]; if(!e){ const t=ne
 function svPhs(d){ if(!d.pol) d.pol=[{},{},{}]; return d.pol; }
 function drawSvHist(c,W,H,F,d,yT){
   if(!d.hist) return; const q=(S.qNow||1), k=W/1080, story=S.format==='story';
-  const g=c.createLinearGradient(0,H*.6,0,H); g.addColorStop(0,'rgba(8,88,130,0)'); g.addColorStop(.35,'rgba(8,88,130,.78)'); g.addColorStop(1,'rgba(7,78,118,.97)'); c.fillStyle=g; c.fillRect(0,H*.6,W,H*.4);
   const fw=322*k, fh=268*k, pw=290*k, phH=212*k, padX=16*k, padT=16*k, cxs=[W*.19,W*.5,W*.81], rot=[-5,1.5,4], FS='"Lora","Georgia",serif';
   try{ ensureFont({f:'Lora',w:500,i:1}); }catch(e){}
   let cy=story?H*.38:H*.485; cy=Math.max(cy,(S.logoBot||0)+70*k+fh/2+46*k);
@@ -3484,7 +3483,7 @@ function buildBizUI(box){
     }
     FF('svT','Título','title'); FF('svS','Texto (cada línea va en una línea)','text',true,110);
     ctl(w,'Tamaño del título',S.sz,'svT',{min:30,max:200,step:5,unit:'%',def:100}); ctl(w,'Tamaño del texto',S.sz,'svS',{min:30,max:200,step:5,unit:'%',def:100});
-    if(!lgOn){ chk(w,'Mostrar las 3 fotos de la historia arriba (con degradé azul abajo)',d,'hist'); if(d.hist){ FF('svH1','Frase de arriba (sobre las fotos)','h1'); FF('svH2','Frase de abajo (sobre el título)','h2'); svPhs(d).forEach((ph,i)=>{ const row=document.createElement('div'); row.style.cssText='display:flex;gap:8px;align-items:center'; const lb=document.createElement('label'); lb.className='file'; lb.style.flex='1'; const fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; const sp=document.createElement('span'); sp.textContent='Cambiar foto '+(i+1); lb.appendChild(fi); lb.appendChild(sp);
+    if(!lgOn){ chk(w,'Mostrar las 3 fotos de la historia arriba',d,'hist'); if(d.hist){ FF('svH1','Frase de arriba (sobre las fotos)','h1'); FF('svH2','Frase de abajo (sobre el título)','h2'); svPhs(d).forEach((ph,i)=>{ const row=document.createElement('div'); row.style.cssText='display:flex;gap:8px;align-items:center'; const lb=document.createElement('label'); lb.className='file'; lb.style.flex='1'; const fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; const sp=document.createElement('span'); sp.textContent='Cambiar foto '+(i+1); lb.appendChild(fi); lb.appendChild(sp);
       fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,900/Math.max(im.width,im.height)), cn=document.createElement('canvas'); cn.width=Math.round(im.width*k); cn.height=Math.round(im.height*k); cn.getContext('2d').drawImage(im,0,0,cn.width,cn.height); d.pol[i]={src:cn.toDataURL('image/jpeg',.85),z:100,ox:0,oy:0}; render(); }; im.src=rd.result; }; rd.readAsDataURL(f); };
       const rm=document.createElement('button'); rm.type='button'; rm.className='ghost'; rm.textContent='Original'; rm.onclick=()=>{ d.pol[i]={}; render(); }; row.append(lb,rm); w.appendChild(row); }); const hp=document.createElement('p'); hp.className='hint'; hp.textContent='Arrastrá cada foto en la placa para encuadrarla; el zoom aparece al seleccionarla.'; w.appendChild(hp); } }
     const h=document.createElement('p'); h.className='hint'; h.textContent='Sale sin fondo: el fondo lo ponés vos. Arriba, en "Fondo", queda elegido "Transparente (solo diseño)".'; w.appendChild(h);

@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 29/12 · 12:58</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 29/12 · 13:15</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -2317,6 +2317,7 @@ const DTSN_DEF={
  6:{T:'DOS CLUBES · EN UN AÑO',S:'13 TÉCNICOS DIRIGIERON A DOS EQUIPOS',b1:'El detalle completo, club por club',b2:'',
   txt:'Biggeri: All Boys → San Telmo\nCarlos Mayor: Mitre (SdE) → Almagro\nColeoni: San Miguel → Racing (Córdoba)\nGabriel Gómez: Almagro → Agropecuario\nGrelak: Quilmes → Estudiantes (BA)\nLuis García: Nueva Chicago → Deportivo Madryn\nMatteo: Deportivo Maipú → Central Norte\nMódolo: Chacarita → San Miguel\nNardozza: Defensores de Belgrano → All Boys\nPancaldo: Chaco For Ever → Acassuso\nQuiroz: Gimnasia y Tiro → Atlético de Rafaela\nRondina: Ferro → Chacarita\nSara: Estudiantes (BA) → Ferro'}
 };
+const DTSN_IMC={};
 const DTSN_COL=['#00D1FF','#FFB800','#FF5C7A','#E8ECF1'], DTSN_GRAY='#4a525d', DTSN_INK='#111418';
 function dtsnD(P){ const R=S.red; R.dtsN=R.dtsN||{}; if(!R.dtsN[P]) R.dtsN[P]=JSON.parse(JSON.stringify(DTSN_DEF[P])); return R.dtsN[P]; }
 function dtsnSur(n){ n=String(n||'').replace(/\*+$/,'').trim(); if(/^de\s/i.test(n)||/-/.test(n)) return n; const w=n.split(/\s+/); if(w.length<2) return n; const last=w[w.length-1]; return /^g[oó]mez$/i.test(last)?w[0][0].toUpperCase()+'. '+last:last; }
@@ -2337,7 +2338,7 @@ function drawDtsN(c,W,H,F,P,one){
     const prs=dtsnPairs(D.txt,'dt').slice(0,8), cols=4, rows=Math.max(1,Math.ceil(prs.length/cols)), gap=18, cw=(W-2*M-gap*(cols-1))/cols, ch=(yEnd-yc-gap*(rows-1))/rows;
     D.ph=D.ph||{}; let nsz=32, dsz=28; c.save(); prs.forEach(pr=>{ c.font=`700 ${nsz}px ${FN}`; const w1=c.measureText(pr[0].toUpperCase()).width; if(w1>cw-18) nsz=Math.floor(nsz*(cw-18)/w1); c.font=`600 ${dsz}px ${FN}`; const w2=c.measureText(pr[1]).width; if(w2>cw-18) dsz=Math.floor(dsz*(cw-18)/w2); }); c.restore(); dsz=Math.min(dsz,nsz);
     prs.forEach((pr,i)=>{ const col=i%cols, rw=Math.floor(i/cols), x=M+col*(cw+gap), y=yc+rw*(ch+gap), ph=D.ph[i]||(D.ph[i]={}), pw=cw-24, pxx=x+12, pyy=y+22, phh=ch-22-12-nsz-dsz-40;
-      let im=null; if(ph.src){ if(!ph._im||ph._s!==ph.src){ const t=new Image(); t.onload=()=>{ try{ render(); }catch(e){} }; t.src=ph.src; ph._im=t; ph._s=ph.src; } im=ph._im; }
+      let im=null; if(ph.src){ let ce=DTSN_IMC[i]; if(!ce||ce.s!==ph.src){ const t=new Image(); t.onload=()=>{ try{ render(); }catch(e){} }; t.src=ph.src; ce=DTSN_IMC[i]={im:t,s:ph.src}; } im=ce.im; }
       E(c,'dtsng'+i,cc=>{ cc.save(); cc.fillStyle='rgba(255,255,255,.055)'; rrect(cc,x,y,cw,ch,16); cc.fill(); cc.fillStyle=DTS_CY; rrect(cc,x,y,cw,7,3); cc.fill();
         cc.save(); rrect(cc,pxx,pyy,pw,phh,14); cc.clip(); cc.fillStyle='#1b2027'; cc.fillRect(pxx,pyy,pw,phh);
         if(im&&im.width){ drawCover(cc,im,pxx,pyy,pw,phh,(ph.z||100)/100,ph.ox||0,ph.oy||0); }

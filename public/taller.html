@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 29/12 · 16:55</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 29/12 · 17:10</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -2395,7 +2395,7 @@ function drawDts(c,W,H,F){
       E(c,'dtsT',cc=>{ const ft=fit(cc,title,FN,700,W-2*M,1,TS,70,'dtsT'), lh=ft.size*.98; tl=ft.lines.length; tsz=ft.size; const first=y+ft.size*.82; cc.save(); cc.font=`700 ${ft.size}px ${FN}`; cc.textAlign='left'; cc.fillStyle='#fff'; cc.shadowColor='rgba(0,0,0,.45)'; cc.shadowBlur=14*q; cc.shadowOffsetY=4*q; ft.lines.forEach((l,i)=>cc.fillText(l,M,first+i*lh)); cc.shadowColor='transparent'; hitLines(cc,'dts-title','Título',ft.lines,M,first,ft.size,lh,'left',false,{ctrls:[SZ('dtsT')]}); cc.restore(); });
       y=y+tsz*.82+(tl-1)*tsz*.98;
       E(c,'dtsBar',cc=>{ cc.fillStyle=DTS_AM; cc.fillRect(M,y+26,150,10); }); y+=36; }
-    y+=52; if(ph&&String(D.sub||'').trim()) E(c,'dtsSb',cc=>{ cc.save(); cc.fillStyle='rgba(17,20,24,.82)'; rrect(cc,M-14,y-42,W-2*M+28,62,10); cc.fill(); cc.restore(); }); one('dtsS','dts-sub','Subtítulo',String(D.sub||'').toUpperCase(),M,y,['600',FN],DTS_CY,W-2*M,40,22,'dtsS');
+    y+=52; if(ph&&String(D.sub||'').trim()) E(c,'dtsSb',cc=>{ const _m=S.mo[txKey()+'|dts-sub#1']||{}, bx=M-14+(_m.dx||0), by=y-42+(_m.dy||0), bw=W-2*M+28; cc.save(); cc.fillStyle='rgba(17,20,24,.82)'; rrect(cc,bx,by,bw,62,10); cc.fill(); cc.restore(); hitBox('dts-subbox','Recuadro negro',bx,by,bw,62,false,{}); }); one('dtsS','dts-sub','Subtítulo',String(D.sub||'').toUpperCase(),M,y,['600',FN],DTS_CY,W-2*M,40,22,'dtsS');
     if(ph){ const gap=20, cw=(W-2*M-2*gap)/3, ch=190, top=H-F.bottom-8-70-ch;
       (D.stats||[]).slice(0,3).forEach((s,i)=>{ const xx=M+i*(cw+gap), acc=i===1?DTS_AM:DTS_CY;
         E(c,'dtsC'+i,cc=>{ cc.save(); cc.fillStyle='rgba(17,20,24,.72)'; rrect(cc,xx,top,cw,ch,14); cc.fill(); cc.fillStyle=acc; rrect(cc,xx,top,cw,8,4); cc.fill(); cc.restore(); });

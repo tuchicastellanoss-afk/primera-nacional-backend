@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 29/12 · 11:55</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 29/12 · 12:20</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -2334,13 +2334,22 @@ function drawDtsN(c,W,H,F,P,one){
   const yc=yT+66+32, hbData=(h)=>hitBox('dtsn-txt','Datos de la placa',M,yc,W-2*M,h,true,{ctrls:[]});
   if(P===1){
     const prs=dtsnPairs(D.txt,'dt').slice(0,8), cols=4, rows=Math.max(1,Math.ceil(prs.length/cols)), gap=18, cw=(W-2*M-gap*(cols-1))/cols, ch=(yEnd-yc-gap*(rows-1))/rows;
-    prs.forEach((pr,i)=>{ const col=i%cols, rw=Math.floor(i/cols), x=M+col*(cw+gap), y=yc+rw*(ch+gap);
+    D.ph=D.ph||{}; let nsz=32, dsz=28; c.save(); prs.forEach(pr=>{ c.font=`700 ${nsz}px ${FN}`; const w1=c.measureText(pr[0].toUpperCase()).width; if(w1>cw-18) nsz=Math.floor(nsz*(cw-18)/w1); c.font=`600 ${dsz}px ${FN}`; const w2=c.measureText(pr[1]).width; if(w2>cw-18) dsz=Math.floor(dsz*(cw-18)/w2); }); c.restore(); dsz=Math.min(dsz,nsz);
+    prs.forEach((pr,i)=>{ const col=i%cols, rw=Math.floor(i/cols), x=M+col*(cw+gap), y=yc+rw*(ch+gap), ph=D.ph[i]||(D.ph[i]={}), pw=cw-24, pxx=x+12, pyy=y+22, phh=ch-22-12-nsz-dsz-40;
+      let im=null; if(ph.src){ if(!ph._im||ph._s!==ph.src){ const t=new Image(); t.onload=()=>{ try{ render(); }catch(e){} }; t.src=ph.src; ph._im=t; ph._s=ph.src; } im=ph._im; }
       E(c,'dtsng'+i,cc=>{ cc.save(); cc.fillStyle='rgba(255,255,255,.055)'; rrect(cc,x,y,cw,ch,16); cc.fill(); cc.fillStyle=DTS_CY; rrect(cc,x,y,cw,7,3); cc.fill();
-        const cs=Math.min(cw-34,ch*.52), img=findCrest(pr[0]), cx=x+cw/2, cy=y+22+cs/2;
-        if(img) drawBox(cc,img,cx-cs/2,cy-cs/2,cs,cs); else { cc.strokeStyle='rgba(255,255,255,.35)'; cc.lineWidth=2; cc.setLineDash([6,6]); cc.beginPath(); cc.arc(cx,cy,cs*.4,0,Math.PI*2); cc.stroke(); cc.setLineDash([]); }
-        const ny=y+22+cs+18, ft=fit(cc,pr[0].toUpperCase(),FN,700,cw-26,2,40,20,null), lh=ft.size*1.02; cc.textAlign='center'; cc.fillStyle='#fff'; cc.font=`700 ${ft.size}px ${FN}`; cc.shadowColor='rgba(0,0,0,.4)'; cc.shadowBlur=6*q; ft.lines.forEach((l,j)=>cc.fillText(l,cx,ny+ft.size*.8+j*lh)); cc.shadowColor='transparent';
-        const f2=fit(cc,pr[1],FN,600,cw-26,1,36,16,null); cc.font=`600 ${f2.size}px ${FN}`; cc.fillStyle=DTS_CY; cc.fillText(f2.lines[0]||'',cx,ny+ft.lines.length*lh+f2.size*.9+6);
-        cc.restore(); }); });
+        cc.save(); rrect(cc,pxx,pyy,pw,phh,14); cc.clip(); cc.fillStyle='#1b2027'; cc.fillRect(pxx,pyy,pw,phh);
+        if(im&&im.width){ drawCover(cc,im,pxx,pyy,pw,phh,(ph.z||100)/100,ph.ox||0,ph.oy||0); }
+        else if(!S.exporting){ cc.fillStyle='rgba(255,255,255,.22)'; cc.font=`600 ${Math.max(18,pw*.1)}px ${FN}`; cc.textAlign='center'; cc.fillText('FOTO DEL DT',pxx+pw/2,pyy+phh/2+6); }
+        cc.restore();
+        cc.strokeStyle='rgba(255,255,255,.22)'; cc.lineWidth=2; rrect(cc,pxx,pyy,pw,phh,14); cc.stroke();
+        const bs=Math.min(pw*.3,86), bx=pxx+pw-bs-8, by=pyy+phh-bs-8, img=findCrest(pr[0]);
+        if(img){ cc.save(); cc.shadowColor='rgba(0,0,0,.55)'; cc.shadowBlur=10*q; cc.fillStyle='rgba(17,20,24,.85)'; cc.beginPath(); cc.arc(bx+bs/2,by+bs/2,bs/2+4,0,7); cc.fill(); cc.restore(); drawBox(cc,img,bx+2,by+2,bs-4,bs-4); }
+        const cx=x+cw/2, ny=pyy+phh+14; cc.textAlign='center'; cc.fillStyle='#fff'; cc.font=`700 ${nsz}px ${FN}`; cc.shadowColor='rgba(0,0,0,.4)'; cc.shadowBlur=6*q;
+        let t1=pr[0].toUpperCase(); while(cc.measureText(t1).width>cw-20&&t1.length>6) t1=t1.slice(0,-1); if(t1!==pr[0].toUpperCase()) t1=t1.trim()+'…'; cc.fillText(t1,cx,ny+nsz*.8); cc.shadowColor='transparent';
+        cc.font=`600 ${dsz}px ${FN}`; cc.fillStyle=DTS_CY; let t2=pr[1]; while(cc.measureText(t2).width>cw-20&&t2.length>6) t2=t2.slice(0,-1); if(t2!==pr[1]) t2=t2.trim()+'…'; cc.fillText(t2,cx,ny+nsz+dsz*.9+8);
+        cc.restore(); });
+      hitBox('dtsn-ph'+i,'Foto de '+pr[1],pxx,pyy,pw,phh,false,{o:ph,x:'ox',y:'oy',rng:400,ctrls:[{label:'Zoom de la foto',o:ph,k:'z',min:100,max:400,step:5,unit:'%',def:100}]}); });
     hbData(yEnd-yc);
   } else if(P>=2&&P<=5){
     const rows=dtsnBars(D.txt), base=r=>42+8+58+(r.segs.some(s=>s.i)?24:0)+16, tot=rows.reduce((a,r)=>a+base(r),0), s=Math.min(1.3,(yEnd-yc)/Math.max(tot,1)), BW=W-2*M, u=BW/36; let yy=yc;
@@ -2413,6 +2422,10 @@ function buildDtsUI(box){
     const N=dtsnD(P); inp('dtsn-T','Título',N,'T'); inp('dtsn-S','Subtítulo',N,'S');
     const hints={1:'Una línea por club: Club – DT.',6:'Una línea por técnico: DT: Club → Club (en orden cronológico).'}; 
     const lab=document.createElement('label'); lab.textContent='Datos de la placa'; const ta=document.createElement('textarea'); ta.id='dtsn-txt'; ta.rows=P===6?13:9; ta.style.cssText='width:100%;font:500 14px/1.4 system-ui,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:10px;resize:vertical'; ta.value=N.txt||''; ta.addEventListener('input',()=>{ N.txt=ta.value; persist(); render(); }); lab.appendChild(ta); w.appendChild(lab);
+    if(P===1){ const bx=document.createElement('div'); bx.style.cssText='display:flex;flex-direction:column;gap:6px'; const ph=document.createElement('p'); ph.className='hint'; ph.style.fontWeight='700'; ph.textContent='Fotos de los técnicos (tocá la foto en la placa para moverla; el zoom aparece al seleccionarla)'; bx.appendChild(ph);
+      N.ph=N.ph||{}; dtsnPairs(N.txt,'dt').slice(0,8).forEach((pr,i)=>{ const row=document.createElement('div'); row.style.cssText='display:flex;gap:8px;align-items:center'; const lb=document.createElement('label'); lb.className='file'; lb.style.flex='1'; const fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.id='dtsn-pf'+i; const sp=document.createElement('span'); sp.textContent='Foto: '+pr[1]; lb.appendChild(fi); lb.appendChild(sp);
+        fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,1200/Math.max(im.width,im.height)), cn=document.createElement('canvas'); cn.width=Math.round(im.width*k); cn.height=Math.round(im.height*k); cn.getContext('2d').drawImage(im,0,0,cn.width,cn.height); N.ph[i]={src:cn.toDataURL('image/jpeg',.88),z:100,ox:0,oy:0}; persist(); render(); }; im.src=rd.result; }; rd.readAsDataURL(f); };
+        const rm=document.createElement('button'); rm.type='button'; rm.className='ghost'; rm.textContent='Quitar'; rm.onclick=()=>{ N.ph[i]={}; persist(); render(); }; row.appendChild(lb); row.appendChild(rm); bx.appendChild(row); }); w.appendChild(bx); }
     if(P>=2&&P<=5) inp('dtsn-F','Pie de la placa',N,'foot');
     if(P===6){ inp('dtsn-b1','Recuadro amarillo',N,'b1'); inp('dtsn-b2','Recuadro amarillo (texto chico)',N,'b2'); }
     const h=document.createElement('p'); h.className='hint'; h.textContent=hints[P]||'Una línea por club: Club: Apellido 1-6 | Apellido 7-36. Para un interino poné * (ej. Munar* 24): sale gris, sin texto, y su nombre va debajo de la barra. Si un DT repite (Ojeda, Scifo), cada tramo va con su nombre y se cuenta una sola vez.'; w.appendChild(h);

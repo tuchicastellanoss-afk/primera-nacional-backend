@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 29/12 · 15:58</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 29/12 · 16:10</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -2856,10 +2856,10 @@ function drawSvHist(c,W,H,F,d,yT){
   const h1=String(d.h1||'').trim(), h2=String(d.h2||'').trim();
   if(h1) E(c,'svH1',cc=>{ cc.save(); cc.textAlign='center'; cc.textBaseline='alphabetic'; const f=fit(cc,h1,FS,'italic 500',W-120*k,1,Math.round(40*k),20,'svH1'); cc.fillStyle='#0d2c47'; cc.shadowColor='rgba(255,255,255,.35)'; cc.shadowBlur=8*q; cc.font='italic 500 '+f.size+'px '+FS; const y=cy-fh/2-30*k; cc.fillText(f.lines[0],W/2,y); cc.restore(); hitBox('f-svH1','Frase de arriba',60*k,y-f.size,W-120*k,f.size*1.3,false,{ctrls:[SZ('svH1')]}); });
   const phs=svPhs(d);
-  for(let i=0;i<3;i++){ const ph=phs[i], src=ph.src||SV_DEF[i], im=svImg(src), cx=cxs[i];
-    E(c,'svP'+i,cc=>{ cc.save(); cc.translate(cx,cy); cc.rotate(rot[i]*Math.PI/180); cc.shadowColor='rgba(0,0,0,.35)'; cc.shadowBlur=22*q; cc.shadowOffsetY=8*q; cc.fillStyle='#f4efe6'; rrect(cc,-fw/2,-fh/2,fw,fh,5*k); cc.fill(); cc.shadowColor='transparent';
+  for(let i=0;i<3;i++){ const ph=phs[i], src=ph.src||SV_DEF[i], im=svImg(src), cx=cxs[i], sc=(S.sz['svP'+i]||100)/100;
+    E(c,'svP'+i,cc=>{ cc.save(); cc.translate(cx,cy); cc.rotate(rot[i]*Math.PI/180); cc.scale(sc,sc); cc.shadowColor='rgba(0,0,0,.35)'; cc.shadowBlur=22*q; cc.shadowOffsetY=8*q; cc.fillStyle='#f4efe6'; rrect(cc,-fw/2,-fh/2,fw,fh,5*k); cc.fill(); cc.shadowColor='transparent';
       const px=-fw/2+padX, py=-fh/2+padT; cc.save(); cc.beginPath(); cc.rect(px,py,pw,phH); cc.clip(); cc.fillStyle='#22262c'; cc.fillRect(px,py,pw,phH); if(im) drawCover(cc,im,px,py,pw,phH,(ph.z||100)/100,ph.ox||0,ph.oy||0); cc.restore(); cc.restore();
-      hitBox('svP'+i,'Foto '+(i+1),cx-fw/2,cy-fh/2,fw,fh,false,{o:ph,x:'ox',y:'oy',rng:400,ctrls:[{label:'Zoom de la foto',o:ph,k:'z',min:100,max:400,step:5,unit:'%',def:100}]}); }); }
+      hitBox('svP'+i,'Foto '+(i+1),cx-fw*sc/2,cy-fh*sc/2,fw*sc,fh*sc,false,{ctrls:[{label:'Tamaño de la foto',o:S.sz,k:'svP'+i,min:40,max:220,step:5,unit:'%',def:100},{label:'Zoom dentro del marco',o:ph,k:'z',min:100,max:400,step:5,unit:'%',def:100},{label:'Encuadre: izquierda / derecha',o:ph,k:'ox',min:-300,max:300,step:5,unit:'',def:0},{label:'Encuadre: arriba / abajo',o:ph,k:'oy',min:-300,max:300,step:5,unit:'',def:0}]}); }); }
   if(h2) E(c,'svH2',cc=>{ cc.save(); cc.textAlign='center'; cc.textBaseline='alphabetic'; const f=fit(cc,h2,FS,'italic 500',W-120*k,1,Math.round(38*k),20,'svH2'); cc.fillStyle='#ffffff'; cc.shadowColor='rgba(0,0,0,.4)'; cc.shadowBlur=10*q; cc.font='italic 500 '+f.size+'px '+FS; const y=Math.min(yT-22*k,H*.9); cc.fillText(f.lines[0],W/2,y); cc.restore(); hitBox('f-svH2','Frase de abajo',60*k,y-f.size,W-120*k,f.size*1.3,false,{ctrls:[SZ('svH2')]}); });
 }
 function drawSaludoCursiva(c,W,H,F,d){
@@ -3485,7 +3485,7 @@ function buildBizUI(box){
     ctl(w,'Tamaño del título',S.sz,'svT',{min:30,max:200,step:5,unit:'%',def:100}); ctl(w,'Tamaño del texto',S.sz,'svS',{min:30,max:200,step:5,unit:'%',def:100});
     if(!lgOn){ chk(w,'Mostrar las 3 fotos de la historia arriba',d,'hist'); if(d.hist){ FF('svH1','Frase de arriba (sobre las fotos)','h1'); FF('svH2','Frase de abajo (sobre el título)','h2'); svPhs(d).forEach((ph,i)=>{ const row=document.createElement('div'); row.style.cssText='display:flex;gap:8px;align-items:center'; const lb=document.createElement('label'); lb.className='file'; lb.style.flex='1'; const fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; const sp=document.createElement('span'); sp.textContent='Cambiar foto '+(i+1); lb.appendChild(fi); lb.appendChild(sp);
       fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,900/Math.max(im.width,im.height)), cn=document.createElement('canvas'); cn.width=Math.round(im.width*k); cn.height=Math.round(im.height*k); cn.getContext('2d').drawImage(im,0,0,cn.width,cn.height); d.pol[i]={src:cn.toDataURL('image/jpeg',.85),z:100,ox:0,oy:0}; render(); }; im.src=rd.result; }; rd.readAsDataURL(f); };
-      const rm=document.createElement('button'); rm.type='button'; rm.className='ghost'; rm.textContent='Original'; rm.onclick=()=>{ d.pol[i]={}; render(); }; row.append(lb,rm); w.appendChild(row); }); const hp=document.createElement('p'); hp.className='hint'; hp.textContent='Arrastrá cada foto en la placa para encuadrarla; el zoom aparece al seleccionarla.'; w.appendChild(hp); } }
+      const rm=document.createElement('button'); rm.type='button'; rm.className='ghost'; rm.textContent='Original'; rm.onclick=()=>{ d.pol[i]={}; render(); }; row.append(lb,rm); w.appendChild(row); }); const hp=document.createElement('p'); hp.className='hint'; hp.textContent='Tocá una foto en la placa: la arrastrás para moverla y abajo aparecen el tamaño, el zoom y el encuadre.'; w.appendChild(hp); } }
     const h=document.createElement('p'); h.className='hint'; h.textContent='Sale sin fondo: el fondo lo ponés vos. Arriba, en "Fondo", queda elegido "Transparente (solo diseño)".'; w.appendChild(h);
   } else if(t==='aviso'){
     F('bLines','Texto principal (cada línea va en una línea)','lines',true,110); F('bSub','Texto chico abajo (opcional)','sub'); F('bSticker','Sello redondo (opcional, ej: NUEVO INGRESO)','sticker',true,60);

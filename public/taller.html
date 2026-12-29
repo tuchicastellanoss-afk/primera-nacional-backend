@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 29/12 · 12:50</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 29/12 · 12:58</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -2314,7 +2314,7 @@ const DTSN_DEF={
   txt:'Acassuso: Lema 1-12 | Kohan 13-26 | Pancaldo 27-36\nDefensores de Belgrano: Nardozza 1-14 | Vigevani 15-26 | Campodónico 27-36\nSan Martín (T): Yllana 1-17 | De Camilo* 18 | Orfila 19-36\nSan Miguel: Coleoni 1-18 | Módolo 19-27 | Bulleri 28-36\nAtlético de Rafaela: Juárez 1-20 | Quiroz 21-33 | Franco Mendoza* 34-36\nLos Andes: Lemos 1-26 | Sergio Benet* 27 | Monasterio 28-36'},
  5:{T:'4 DT · LOS MÁS CALIENTES',S:'6 CLUBES CON 4 TÉCNICOS DISTINTOS',foot:'Barra = 36 fechas · gris = interino (*)',
   txt:'Chaco For Ever: Pancaldo 1-7 | Santiago Ojeda* 8 | Llorens 9-18 | Santiago Ojeda* 19 | Cravero 20-36\nMitre (SdE): Carlos Mayor 1-10 | Mazzón 11-18 | Biaggio 19-30 | Salandín 31-36\nCentral Norte: Bastía 1-11 | Norman S. Juárez* 12 | Sciacqua 13-25 | Matteo 26-36\nAll Boys: Biggeri 1-13 | Stefanatto* 14 | Giganti 15-23 | Nardozza 24-36\nNueva Chicago: Luis García 1-14 | Adrián Scifo* 15 | Lanaro 16-24 | Adrián Scifo* 25 | Lotito 26-36\nGüemes: Vita 1-14 | Guiñazú 15-23 | Munar* 24 | Mario Gómez 25-36'},
- 6:{T:'DOS CLUBES · EN UN AÑO',S:'13 TÉCNICOS DIRIGIERON A DOS EQUIPOS',b1:'El detalle completo, club por club',b2:'Informe Técnicos PN 2026 · escribinos por privado',
+ 6:{T:'DOS CLUBES · EN UN AÑO',S:'13 TÉCNICOS DIRIGIERON A DOS EQUIPOS',b1:'El detalle completo, club por club',b2:'',
   txt:'Biggeri: All Boys → San Telmo\nCarlos Mayor: Mitre (SdE) → Almagro\nColeoni: San Miguel → Racing (Córdoba)\nGabriel Gómez: Almagro → Agropecuario\nGrelak: Quilmes → Estudiantes (BA)\nLuis García: Nueva Chicago → Deportivo Madryn\nMatteo: Deportivo Maipú → Central Norte\nMódolo: Chacarita → San Miguel\nNardozza: Defensores de Belgrano → All Boys\nPancaldo: Chaco For Ever → Acassuso\nQuiroz: Gimnasia y Tiro → Atlético de Rafaela\nRondina: Ferro → Chacarita\nSara: Estudiantes (BA) → Ferro'}
 };
 const DTSN_COL=['#00D1FF','#FFB800','#FF5C7A','#E8ECF1'], DTSN_GRAY='#4a525d', DTSN_INK='#111418';
@@ -2378,8 +2378,8 @@ function drawDtsN(c,W,H,F,P,one){
         cc.restore(); }); });
     hbData(avail);
     E(c,'dtsnBox',cc=>{ cc.save(); cc.fillStyle=DTS_AM; rrect(cc,M,boxY,W-2*M,boxH,18); cc.fill(); cc.textAlign='center'; cc.fillStyle=DTSN_INK;
-      const f1=fit(cc,String(D.b1||''),FN,700,W-2*M-50,1,50,26,null); cc.font=`700 ${f1.size}px ${FN}`; cc.fillText(f1.lines[0]||'',W/2,boxY+boxH*.45);
-      const f2=fit(cc,String(D.b2||''),FN,600,W-2*M-50,1,30,16,null); cc.font=`600 ${f2.size}px ${FN}`; cc.fillText(f2.lines[0]||'',W/2,boxY+boxH*.78);
+      const f1=fit(cc,String(D.b1||''),FN,700,W-2*M-50,1,50,26,null); cc.font=`700 ${f1.size}px ${FN}`; cc.fillText(f1.lines[0]||'',W/2,boxY+boxH*(String(D.b2||'').trim()?.45:.6));
+      if(String(D.b2||'').trim()){ const f2=fit(cc,String(D.b2||''),FN,600,W-2*M-50,1,30,16,null); cc.font=`600 ${f2.size}px ${FN}`; cc.fillText(f2.lines[0]||'',W/2,boxY+boxH*.78); }
       hitBox('dtsn-b1','Recuadro amarillo',M,boxY,W-2*M,boxH,false,{ctrls:[]}); cc.restore(); });
   }
 }

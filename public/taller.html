@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 29/12 · 17:30</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 30/12 · 13:05</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -946,7 +946,9 @@ function drawHeader(c,W,top,acc){
     c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high'; if(!S.bzFlat){ c.shadowColor='rgba(0,0,0,.5)'; c.shadowBlur=14*(S.qNow||1); } else { c.shadowColor='transparent'; c.shadowBlur=0; } c.drawImage(im,lx,ly,w2,h2); c.restore();
     hitBox('','Logo',lx,ly,w2,h2,false,{o:mv,x:'dx',y:'dy',tb:true,ctrls:[{label:'Tamaño del logo',o:mv,k:'sz',min:40,max:260,step:5,unit:'%',def:100}]}); return;
   }
-  if(acc.logoImg){ c.drawImage(acc.logoImg,cx-R,cy-R,R*2,R*2); }
+  if(acc.logoImg){ const LM=(S.red.logoMv=S.red.logoMv||{}), mv=LM[acc.id]=LM[acc.id]||{dx:0,dy:0,sz:100}, sc=(mv.sz||100)/100, op=mv.op===undefined?100:mv.op, w2=R*2*sc, x2=cx-w2/2+(mv.dx||0), y2=cy-w2/2+(mv.dy||0);
+    c.save(); c.globalAlpha=Math.max(0,Math.min(1,op/100)); c.drawImage(acc.logoImg,x2,y2,w2,w2); c.restore();
+    hitBox('','Logo',x2,y2,w2,w2,false,{o:mv,x:'dx',y:'dy',tb:true,ctrls:[{label:'Tamaño del logo',o:mv,k:'sz',min:30,max:300,step:5,unit:'%',def:100},{label:'Opacidad del logo',o:mv,k:'op',min:0,max:100,step:5,unit:'%',def:100}]}); }
   const l1=acc.name||'', l2=acc.handle||'';
   c.font=`700 42px ${FD}`;
   if(l1&&l2){c.fillText(l1,tx,cy-4);c.fillText(l2,tx,cy+38);} else c.fillText(l1||l2,tx,cy+12);

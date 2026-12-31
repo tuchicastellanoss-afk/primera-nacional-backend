@@ -170,7 +170,7 @@ canvas{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px rgba(20,24,40,.18)}
 <button id="toTop" type="button" aria-label="Subir al menú de diseños">↑ Diseños</button>
 <div class="wrap">
   <div class="top">
-    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 31/12 · 15:40</small></h1>
+    <h1>Taller de Posteos <small class="hint" id="ver" style="font-size:11px;font-weight:400;font-family:var(--f-ui)">versión 31/12 · 15:55</small></h1>
     <div class="seg" id="accounts" role="group" aria-label="Cuenta"></div>
   </div>
 
@@ -2883,8 +2883,15 @@ const NY27_TXT='data:image/webp;base64,UklGRgyjAQBXRUJQVlA4WAoAAAAQAAAANwQAWwMAQ
 function drawI27(c,W,H){ const d=bzDL(), mv=(d.i27=d.i27||{dx:0,dy:0,sz:100}), im=svImg(NY27_SRC); if(!mv.lg){ mv.lg=1; if(mv.pdx===undefined){ mv.pdx=-430; mv.pdy=0; mv.pz=100; } } if(!im) return; const pSrc=(mv.photo===undefined)?NY27_PH:mv.photo;
   const sc=Math.max(W/im.width,H/im.height)*((mv.sz||100)/100), w=im.width*sc, h=im.height*sc, x0=(W-w)/2+(mv.dx||0), y0=(H-h)/2+(mv.dy||0), ph=pSrc?svImg(pSrc):null;
   c.save(); c.imageSmoothingQuality='high';
-  if(pSrc){ if(ph){ const k=Math.max(W/ph.width,H/ph.height)*((mv.pz||100)/100), pw=ph.width*k, phh=ph.height*k; c.drawImage(ph,(W-pw)/2+(mv.pdx||0),(H-phh)/2+(mv.pdy||0),pw,phh); const vl=(mv.veil===undefined?45:mv.veil)/100; if(vl>0){ c.fillStyle='rgba(248,242,230,'+vl+')'; c.fillRect(0,0,W,H); } } const tx=svImg(NY27_TXT); if(tx) c.drawImage(tx,x0,y0+200*sc,w,tx.height*sc); }
-  else c.drawImage(im,x0,y0,w,h);
+  if(pSrc){
+    if(ph){ const k=Math.max(W/ph.width,H/ph.height)*((mv.pz||100)/100), pw=ph.width*k, phh=ph.height*k; mv.pdx=Math.max(-(pw-W)/2,Math.min((pw-W)/2,mv.pdx||0)); mv.pdy=Math.max(-(phh-H)/2,Math.min((phh-H)/2,mv.pdy||0)); c.drawImage(ph,(W-pw)/2+(mv.pdx||0),(H-phh)/2+(mv.pdy||0),pw,phh); const vl=(mv.veil===undefined?45:mv.veil)/100; if(vl>0){ c.fillStyle='rgba(248,242,230,'+vl+')'; c.fillRect(0,0,W,H); } }
+    hitBox('','Foto de fondo',0,0,W,H,false,{o:mv,x:'pdx',y:'pdy',tb:true,del:()=>{ mv.photo=''; buildFields(); render(); },ctrls:[{label:'Zoom de la foto',o:mv,k:'pz',min:100,max:300,step:5,unit:'%',def:100},{label:'Velo crema sobre la foto',o:mv,k:'veil',min:0,max:90,step:5,unit:'%',def:45}]});
+    const tx=svImg(NY27_TXT);
+    if(tx){ const bl=[['t1','Título Feliz 2027',150,0,790,615],['t2','Mensaje y separador',190,640,700,190]];
+      bl.forEach(([k,lab,sx,sy,sw,sh])=>{ const b=(mv[k]=mv[k]||{dx:0,dy:0,sz:100}); if(b.off) return; const bs=sc*((b.sz||100)/100), bw=sw*bs, bh=sh*bs, cx=x0+(sx+sw/2)*sc, cy=y0+(200+sy+sh/2)*sc, bx=cx-bw/2+(b.dx||0), by=cy-bh/2+(b.dy||0);
+        c.drawImage(tx,sx,sy,sw,sh,bx,by,bw,bh);
+        hitBox('',lab,bx,by,bw,bh,false,{o:b,x:'dx',y:'dy',tb:true,del:()=>{ b.off=true; buildFields(); render(); },ctrls:[{label:'Tamaño',o:b,k:'sz',min:30,max:250,step:5,unit:'%',def:100}]}); }); }
+  } else { if(!mv.off){ c.drawImage(im,x0,y0,w,h); hitBox('','Imagen Feliz 2027',x0,y0,w,h,false,{o:mv,x:'dx',y:'dy',tb:true,ctrls:[{label:'Zoom de la imagen',o:mv,k:'sz',min:100,max:200,step:5,unit:'%',def:100}]}); } }
   c.restore(); }
 function drawSaludo(c,W,H,F){
   const d=bzDL(); if(d.style==='img27') return; if(d.style==='cursiva'){ drawSaludoCursiva(c,W,H,F,d); return; }
@@ -3490,6 +3497,7 @@ function buildBizUI(box){
       fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,1400/Math.max(im.width,im.height)), cn=document.createElement('canvas'); cn.width=Math.round(im.width*k); cn.height=Math.round(im.height*k); cn.getContext('2d').drawImage(im,0,0,cn.width,cn.height); d.i27.photo=cn.toDataURL('image/jpeg',.88); d.i27.pz=100; d.i27.pdx=0; d.i27.pdy=0; try{ persist(); }catch(e){} buildFields(); render(); }; im.src=rd.result; }; rd.readAsDataURL(f); };
       if(hasP){ const rm=document.createElement('button'); rm.type='button'; rm.className='ghost'; rm.textContent='Quitar foto'; rm.onclick=()=>{ d.i27.photo=''; buildFields(); render(); }; row.appendChild(rm); }
       w.appendChild(row); if(hasP){ ctl(w,'Zoom de la foto',d.i27,'pz',{min:100,max:300,step:5,unit:'%',def:100}); ctl(w,'Mover foto ←→',d.i27,'pdx',{min:-500,max:500,def:0}); ctl(w,'Mover foto ↑↓',d.i27,'pdy',{min:-500,max:500,def:0}); if(d.i27.veil===undefined) d.i27.veil=45; ctl(w,'Velo crema sobre la foto (para que se lean las letras)',d.i27,'veil',{min:0,max:90,step:5,unit:'%',def:45}); } }
+    if(d.i27.t1&&d.i27.t1.off||d.i27.t2&&d.i27.t2.off){ const rb=document.createElement('button'); rb.type='button'; rb.className='ghost'; rb.textContent='Mostrar de nuevo lo que eliminé'; rb.onclick=()=>{ if(d.i27.t1) d.i27.t1.off=false; if(d.i27.t2) d.i27.t2.off=false; buildFields(); render(); }; w.appendChild(rb); }
     const hh=document.createElement('p'); hh.className='hint'; hh.textContent='Imagen lista con el saludo incluido. Si agregás una foto, queda detrás de las letras y tapa el fondo crema, la madera y la estrella. El logo de Muzylo queda arriba y se puede mover o achicar tocándolo.'; w.appendChild(hh); } else {
     const lgOn=currentAccount().id==='lg', en=lgOn&&S.clLang==='en', D=en?(d.en=d.en||{}):d, FF=(id,l,k,m,r)=>bzField(w,'f-'+id,l,D[k],v=>{D[k]=v;},m,r);
     if(lgOn){
